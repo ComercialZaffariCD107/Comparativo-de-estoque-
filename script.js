@@ -6,6 +6,13 @@ let dadosPosicoes = [];
 let dadosDiferenca = [];
 let dadosValores = [];
 let resultado = [];
+// Filtro Excel exclusivo do Comparativo, separado do Inventário Cíclico.
+let compFiltroSkuExcel = null;
+let compNomeFiltroExcel = "";
+let compExcelEstado = "inativo";
+let compExcelLeitura = 0;
+let compComparativoProcessado = false;
+
 
 // Mapa SKU -> forma de abastecimento (opcional, arquivo
 // "Forma de Abastecimento"). Mesma leitura/regra do
@@ -1712,6 +1719,8 @@ function gerarComparativo(){
     // cair só no "erro genérico"), e as outras
     // etapas continuam rodando normalmente
 
+    compComparativoProcessado = true;
+
     try{
         atualizarKPIs();
     }
@@ -1741,7 +1750,13 @@ function gerarComparativo(){
     }
 
     try{
-        renderizarCards();
+        if(compFiltroSkuExcel !== null){
+            compAtualizarResultadosExcel();
+        }
+        else{
+            renderizarCards();
+            compMostrarEstadoExcel();
+        }
     }
     catch(erro){
         console.error("Falha em renderizarCards():", erro);
@@ -1894,55 +1909,55 @@ function setTextoMoeda(id, valor){
 
 }
 
-function atualizarKPIs(){
+function atualizarKPIs(dados = resultado){
 
     setTexto(
         "kpiTotal",
-        resultado.length
+        dados.length
     );
 
     setTexto(
         "kpiSemApanha",
-        resultado.filter(x=>!x.enderecoApanha).length
+        dados.filter(x=>!x.enderecoApanha).length
     );
 
     setTexto(
         "kpiSemPulmao",
-        resultado.filter(x=>x.qtdPulmoes === 0).length
+        dados.filter(x=>x.qtdPulmoes === 0).length
     );
 
     setTexto(
         "kpiTotalPulmoes",
-        resultado.reduce((s,x)=>s + x.qtdPulmoes, 0)
+        dados.reduce((s,x)=>s + x.qtdPulmoes, 0)
     );
 
     setTexto(
         "kpiUm",
-        resultado.filter(x=>x.qtdPulmoes === 1).length
+        dados.filter(x=>x.qtdPulmoes === 1).length
     );
 
     setTexto(
         "kpiDois",
-        resultado.filter(x=>x.qtdPulmoes === 2).length
+        dados.filter(x=>x.qtdPulmoes === 2).length
     );
 
     setTexto(
         "kpiTres",
-        resultado.filter(x=>x.qtdPulmoes === 3).length
+        dados.filter(x=>x.qtdPulmoes === 3).length
     );
 
     setTexto(
         "kpiQuatroMais",
-        resultado.filter(x=>x.qtdPulmoes >= 4).length
+        dados.filter(x=>x.qtdPulmoes >= 4).length
     );
 
     const valorGanho =
-    resultado
+    dados
     .filter(x=>typeof x.valorDivergencia === "number" && !isNaN(x.valorDivergencia) && x.valorDivergencia > 0)
     .reduce((s,x)=>s + x.valorDivergencia, 0);
 
     const valorPerda =
-    resultado
+    dados
     .filter(x=>typeof x.valorDivergencia === "number" && !isNaN(x.valorDivergencia) && x.valorDivergencia < 0)
     .reduce((s,x)=>s + Math.abs(x.valorDivergencia), 0);
 
@@ -2668,6 +2683,104 @@ function obterSkusFiltroAtual(){
 
 }
 
+// =====================================
+// FILTRO EXCEL — COMPARATIVO DE ESTOQUE
+// Reutiliza a biblioteca e o reconhecimento de colunas do Inventário,
+// sem compartilhar a seleção entre as duas abas.
+// =====================================
+
+function compSkuPassaExcel(item){
+    return compFiltroSkuExcel === null || compFiltroSkuExcel.has(icChaveSku(item.sku));
+}
+
+function compMostrarEstadoExcel(mensagem = "", dadosFiltrados = null){
+    const status = document.getElementById("compStatusFiltroExcel");
+    const limpar = document.getElementById("compLimparFiltroExcel");
+    if(!status || !limpar) return;
+    limpar.disabled = compExcelEstado === "inativo";
+    status.classList.toggle("ic-excel-erro", compExcelEstado === "erro");
+    if(mensagem){
+        status.textContent = mensagem;
+        return;
+    }
+    if(compExcelEstado === "lendo" || compExcelEstado === "erro") return;
+    if(compFiltroSkuExcel === null){
+        status.textContent = "Sem filtro Excel. Use uma coluna Código, SEQPRODUTO ou SKU.";
+        return;
+    }
+    const fmt = n => n.toLocaleString("pt-BR");
+    const prefixo = compNomeFiltroExcel + " · " + fmt(compFiltroSkuExcel.size) + " SKUs únicos importados";
+    if(!compComparativoProcessado){
+        status.textContent = prefixo + " · Processe o comparativo para localizar os produtos.";
+        return;
+    }
+    const encontrados = new Set(resultado.filter(compSkuPassaExcel).map(item => icChaveSku(item.sku)));
+    const selecionados = new Set((dadosFiltrados ?? obterFiltrado()).map(item => icChaveSku(item.sku)));
+    status.textContent = prefixo + " · " + fmt(encontrados.size) + " encontrados no comparativo · " +
+        fmt(selecionados.size) + " nos filtros atuais · " + fmt(compFiltroSkuExcel.size - encontrados.size) +
+        " não encontrados.";
+}
+
+function compAtualizarResultadosExcel(){
+    if(!compComparativoProcessado){
+        compMostrarEstadoExcel();
+        return;
+    }
+    const dados = obterFiltrado();
+    renderizarCards(dados);
+    // Sem Excel, os KPIs continuam mostrando a base completa, como antes.
+    atualizarKPIs(compFiltroSkuExcel === null ? resultado : dados);
+    compMostrarEstadoExcel("", dados);
+}
+
+async function compImportarFiltroExcel(arquivo){
+    const leitura = ++compExcelLeitura;
+    compExcelEstado = "lendo";
+    compMostrarEstadoExcel("Lendo " + arquivo.name + "...");
+    try{
+        if(!/\.xlsx$/i.test(arquivo.name)) throw new Error("Selecione um arquivo .xlsx.");
+        if(typeof IC_XLSX === "undefined" || !IC_XLSX?.read) throw new Error("Leitor Excel indisponível. Recarregue a página com Ctrl+F5.");
+        const bytes = await arquivo.arrayBuffer();
+        if(leitura !== compExcelLeitura) return;
+        const importado = icExtrairSkusExcel(IC_XLSX.read(new Uint8Array(bytes), {type:"array"}));
+        compFiltroSkuExcel = importado.skus;
+        compNomeFiltroExcel = arquivo.name + " (" + importado.aba + ")";
+        compExcelEstado = "ativo";
+        compAtualizarResultadosExcel();
+    }catch(erro){
+        if(leitura !== compExcelLeitura) return;
+        compExcelEstado = "erro";
+        compMostrarEstadoExcel("Não foi possível importar: " + erro.message + " Importe outro Excel ou clique em Limpar para liberar a impressão.");
+    }
+}
+
+function compLimparFiltroExcel(){
+    ++compExcelLeitura;
+    compFiltroSkuExcel = null;
+    compNomeFiltroExcel = "";
+    compExcelEstado = "inativo";
+    document.getElementById("compArquivoFiltroExcel").value = "";
+    compAtualizarResultadosExcel();
+}
+
+function compExcelPermiteExportar(){
+    if(compExcelEstado === "lendo" || compExcelEstado === "erro"){
+        alert("Aguarde a leitura do Excel ou corrija/limpe o filtro antes de gerar o relatório filtrado.");
+        return false;
+    }
+    return true;
+}
+
+document.getElementById("compEscolherFiltroExcel")?.addEventListener("click", ()=>{
+    document.getElementById("compArquivoFiltroExcel").click();
+});
+document.getElementById("compArquivoFiltroExcel")?.addEventListener("change", function(){
+    const arquivo = this.files[0];
+    this.value = "";
+    if(arquivo) compImportarFiltroExcel(arquivo);
+});
+document.getElementById("compLimparFiltroExcel")?.addEventListener("click", compLimparFiltroExcel);
+
 function obterFiltrado(){
 
     const skusFiltro =
@@ -2711,6 +2824,10 @@ function obterFiltrado(){
     // Sets: consulta O(1) dentro do laço (com includes() em
     // array, cada item varria a lista inteira de ruas/SKUs)
     const skusSet = new Set(skusFiltro);
+    const nenhumSkuMarcado = (() => {
+        const itens = Array.from(document.querySelectorAll(".filtroSkuItem"));
+        return itens.length > 0 && itens.every(chk => !chk.checked);
+    })();
     const ruasSet = new Set(ruasFiltro);
     const pavilhoesSet = new Set(pavilhoesFiltro);
 
@@ -2721,9 +2838,9 @@ function obterFiltrado(){
 
         const skuOk =
 
-            !skusFiltro.length ||
+            !nenhumSkuMarcado && (!skusFiltro.length ||
 
-            skusSet.has(item.sku);
+            skusSet.has(item.sku)) && compSkuPassaExcel(item);
 
         // filtro EXATO — não é "a partir de"
 
@@ -2855,9 +2972,12 @@ function aplicarFiltros(){
 
     timerFiltros = setTimeout(()=>{
 
-        renderizarCards(
-            obterFiltrado()
-        );
+        if(compFiltroSkuExcel !== null){
+            compAtualizarResultadosExcel();
+        }
+        else{
+            renderizarCards(obterFiltrado());
+        }
 
     }, 60);
 
@@ -2925,6 +3045,8 @@ function enderecoPrincipal(item){
 const COLLATOR_ENDERECO = new Intl.Collator("pt-BR", {numeric:true});
 
 function imprimirContagem(){
+
+    if(!compExcelPermiteExportar()) return;
 
     // ordem de impressão: por endereço (rua), A - Z —
     // não pela ordem de SKU/tela. Compara numericamente
@@ -3716,6 +3838,8 @@ document.addEventListener("input", function(e){
 
 function imprimirFinanceiro(){
 
+    if(!compExcelPermiteExportar()) return;
+
     const dados = obterFiltrado();
 
     if(!dados.length){
@@ -4134,6 +4258,10 @@ ${itensSemValor > 0 ? `<div class="aviso">⚠️ ${itensSemValor} item(ns) sem v
 function obterResumoFiltrosAtivos(){
 
     const partes = [];
+
+    if(compFiltroSkuExcel !== null){
+        partes.push("Excel: " + compFiltroSkuExcel.size.toLocaleString("pt-BR") + " SKUs importados");
+    }
 
     const skusFiltro =
     obterSkusFiltroAtual();
@@ -4556,6 +4684,8 @@ const RELATORIOS_NOME_ARQUIVO = {
 };
 
 async function gerarRelatorioImagem(tipo, filtrado){
+
+    if(filtrado && !compExcelPermiteExportar()) return;
 
     const montador = RELATORIOS_MONTADORES[tipo];
 

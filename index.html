@@ -482,6 +482,14 @@
 
                 </div>
 
+                <div class="ic-filtro-excel">
+                    <input type="file" id="compArquivoFiltroExcel" accept=".xlsx" hidden>
+                    <button type="button" class="filtro-pavilhao-btn" id="compEscolherFiltroExcel">
+                        <span>📥 Filtrar por Excel (.xlsx)</span>
+                    </button>
+                    <button type="button" class="ic-limpar-excel" id="compLimparFiltroExcel" disabled>Limpar</button>
+                </div>
+
                 <input
                     type="number"
                     id="filtroQtdPulmoes"
@@ -579,6 +587,8 @@
                 </div>
 
             </div>
+
+            <p id="compStatusFiltroExcel" class="ic-status-excel" role="status" aria-live="polite">Sem filtro Excel. Use uma coluna Código, SEQPRODUTO ou SKU.</p>
 
         </div>
 
@@ -1115,7 +1125,7 @@
 
     </div>
 
-<script src="script.js?v=17"></script>
+<script src="script.js?v=18"></script>
 <script src="inventario.js?v=19"></script>
 <script src="sync.js?v=14"></script>
 
