@@ -9,10 +9,10 @@
           content="width=device-width, initial-scale=1.0">
 
     <title>
-        Comparativo de Estoque CD x Comercial
+        Gestão de Estoque | CD 107
     </title>
 
-    <link rel="stylesheet" href="style.css?v=15">
+    <link rel="stylesheet" href="style.css?v=16">
 
     <!-- Papa Parse -->
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
@@ -24,62 +24,93 @@
 
 <body>
 
-    <div class="topbar">
-        <div class="topbar-inner">
-            <div class="topbar-marca">
-                <span class="icone">📊</span>
-                <div>
-                    <h1>Comparativo de Estoque</h1>
-                    <span>Comercial Zaffari · CD-107 · Nova Santa Rita/RS</span>
-                </div>
-            </div>
-            <div class="topbar-tag">
-                <span class="ponto"></span> Console de comparativo
-            </div>
+    <aside class="estoque-sidebar" aria-label="Navegação principal">
+        <div class="sidebar-marca">
+            <strong>CD 107</strong>
+            <span>Gestão de Estoque</span>
         </div>
-    </div>
-
-    <div class="container">
-
         <nav class="nav-ferramentas">
-
+            <button type="button" class="nav-view-btn ativo" data-view="comparativo" onclick="trocarView('comparativo')">
+                <span class="sidebar-icone" aria-hidden="true">▤</span><span>Comparativo de Estoque</span>
+            </button>
+            <button type="button" class="nav-view-btn" data-view="inventario" onclick="trocarView('inventario')">
+                <span class="sidebar-icone" aria-hidden="true">⬡</span><span>Inventário Cíclico</span>
+            </button>
             <a href="https://comercialzaffaricd107.github.io/Gerador-de-abastecimento-/">
-                🚚 Gerador de Abastecimento
+                <span class="sidebar-icone" aria-hidden="true">⇄</span><span>Gerador de Abastecimento</span>
             </a>
-
-            <button
-                type="button"
-                class="nav-view-btn ativo"
-                data-view="comparativo"
-                onclick="trocarView('comparativo')">
-                📊 Comparativo de Estoque
-            </button>
-
-            <button
-                type="button"
-                class="nav-view-btn"
-                data-view="inventario"
-                onclick="trocarView('inventario')">
-                🔄 Inventário Cíclico
-            </button>
-
         </nav>
+        <div class="sidebar-rodape">Comercial Zaffari</div>
+    </aside>
+
+    <main class="container estoque-main">
 
         <!-- ===================================== -->
         <!-- VIEW: COMPARATIVO DE ESTOQUE -->
         <!-- ===================================== -->
 
         <div id="view-comparativo" class="view-secao">
+            <header class="dashboard-header">
+                <div class="dashboard-titulo">
+                    <h1>Comparativo de Estoque</h1>
+                    <p>CD 107 · Nova Santa Rita/RS</p>
+                </div>
+                <div class="dashboard-acoes">
+                    <div class="sync-card dashboard-sync">
+
+            <div class="sync-card-info">
+
+                
+
+                <div class="sync-card-textos">
+
+                    
+
+                    <div id="syncStatus" class="sync-off">
+                        <span class="sync-dot"></span> Sincronização desligada
+                    </div>
+
+                    <span id="syncUltimaChecagem" class="sync-ultima-checagem" style="display:none;"></span>
+
+                </div>
+
+            </div>
+
+            <div class="sync-card-acoes">
+
+                <button
+                id="btnConectarPasta"
+                class="btn-processar"
+                onclick="conectarPastaComparativo()">
+
+                    Conectar pasta
+
+                </button>
+
+                <button
+                id="btnDesconectarPasta"
+                class="btn-desconectar"
+                style="display:none;"
+                onclick="desconectarPastaComparativo()">
+
+                    Desconectar
+
+                </button>
+
+            </div>
+
+        </div>
+                    <button type="button" class="btn-processar dashboard-processar" onclick="processar()">▷ Processar Comparativo</button>
+                </div>
+            </header>
 
         <!-- ===================================== -->
         <!-- UPLOADS -->
         <!-- ===================================== -->
 
-        <div class="card">
+        <div class="card dashboard-importacao">
 
-            <h2>
-                Arquivos
-            </h2>
+            <h2>Importação de arquivos</h2>
 
             <div class="upload-area">
 
@@ -185,9 +216,9 @@
 
                 <!-- REFERÊNCIA: o que cada arquivo traz -->
 
-                <div class="ic-referencia ic-referencia-linha">
+                <details class="ic-referencia ic-referencia-linha dashboard-referencia">
 
-                    <h3 class="ic-ref-titulo">Referência dos arquivos</h3>
+                    <summary class="ic-ref-titulo">Referência dos arquivos</summary>
 
                     <table class="ic-ref-tabela">
                         <thead>
@@ -227,21 +258,7 @@
 
                     <p class="ic-ref-nota">Só entram no comparativo os produtos que aparecem no arquivo de Diferença de Estoque.</p>
 
-                </div>
-
-            </div>
-
-            <br>
-
-            <div class="acoes">
-
-                <button
-                    class="btn-processar"
-                    onclick="processar()">
-
-                    🚀 Processar Comparativo
-
-                </button>
+                </details>
 
             </div>
 
@@ -251,196 +268,54 @@
         <!-- SINCRONIZAÇÃO AUTOMÁTICA -->
         <!-- ===================================== -->
 
-        <div class="card sync-card">
-
-            <div class="sync-card-info">
-
-                <div class="sync-card-icone">🔗</div>
-
-                <div class="sync-card-textos">
-
-                    <div class="sync-card-titulo">Sincronização Automática</div>
-
-                    <div id="syncStatus" class="sync-off">
-                        <span class="sync-dot"></span> Sincronização desligada
-                    </div>
-
-                    <span id="syncUltimaChecagem" class="sync-ultima-checagem" style="display:none;"></span>
-
-                </div>
-
-            </div>
-
-            <div class="sync-card-acoes">
-
-                <button
-                id="btnConectarPasta"
-                class="btn-processar"
-                onclick="conectarPastaComparativo()">
-
-                    🔗 Conectar Pasta
-
-                </button>
-
-                <button
-                id="btnDesconectarPasta"
-                class="btn-desconectar"
-                style="display:none;"
-                onclick="desconectarPastaComparativo()">
-
-                    ⛔ Desconectar
-
-                </button>
-
-            </div>
-
-        </div>
-
         <!-- ===================================== -->
         <!-- KPIs -->
         <!-- ===================================== -->
 
-        <div class="kpis">
-
-            <div class="kpi-card">
-
-                <h3>
-                    Total de Itens
-                </h3>
-
-                <span id="kpiTotal">
-                    0
-                </span>
-
+        <section class="dashboard-kpis" aria-label="Indicadores do comparativo">
+            <div class="kpis dashboard-kpi-operacional">
+                <div class="kpi-card"><h3>Total de itens</h3><span id="kpiTotal">0</span></div>
+                <div class="kpi-card kpi-alerta"><h3>Sem apanha</h3><span id="kpiSemApanha">0</span></div>
+                <div class="kpi-card kpi-alerta"><h3>Sem pulmão</h3><span id="kpiSemPulmao">0</span></div>
+                <div class="kpi-card"><h3>Total de pulmões</h3><span id="kpiTotalPulmoes">0</span></div>
             </div>
-
-            <div class="kpi-card">
-
-                <h3>
-                    Sem Pulmão
-                </h3>
-
-                <span id="kpiSemPulmao">
-                    0
-                </span>
-
+            <div class="kpis kpis-valores dashboard-kpi-financeiro">
+                <div class="kpi-card kpi-ganho"><h3>Ganhos</h3><span id="kpiValorGanho">R$ 0,00</span></div>
+                <div class="kpi-card kpi-perda"><h3>Perdas</h3><span id="kpiValorPerda">R$ 0,00</span></div>
+                <div class="kpi-card kpi-absoluto"><h3>Impacto total</h3><span id="kpiValorAbsoluto">R$ 0,00</span></div>
             </div>
-
-            <div class="kpi-card">
-
-                <h3>
-                    Total de Pulmões
-                </h3>
-
-                <span id="kpiTotalPulmoes">
-                    0
-                </span>
-
+        </section>
+        <section class="card dashboard-distribuicao" aria-label="Distribuição dos SKUs por número de pulmões">
+            <div class="distribuicao-titulo">
+                <h2>Distribuição por nº de pulmões</h2>
+                <p>Itens com pulmão</p>
             </div>
-
-            <div class="kpi-card">
-
-                <h3>
-                    Sem Apanha
-                </h3>
-
-                <span id="kpiSemApanha">
-                    0
-                </span>
-
-            </div>
-
-        </div>
-
-        <div class="kpis kpis-valores">
-
-            <div class="kpi-card kpi-ganho">
-
-                <h3>
-                    Valor Ganho (Divergência +)
-                </h3>
-
-                <span id="kpiValorGanho">
-                    R$ 0,00
-                </span>
-
-            </div>
-
-            <div class="kpi-card kpi-perda">
-
-                <h3>
-                    Valor Perda (Divergência -)
-                </h3>
-
-                <span id="kpiValorPerda">
-                    R$ 0,00
-                </span>
-
-            </div>
-
-            <div class="kpi-card kpi-absoluto">
-
-                <h3>
-                    Impacto Total (Ganho + Perda)
-                </h3>
-
-                <span id="kpiValorAbsoluto">
-                    R$ 0,00
-                </span>
-
-            </div>
-
-        </div>
-
-        <!-- ===================================== -->
-        <!-- DISTRIBUIÇÃO POR Nº DE PULMÕES -->
-        <!-- ===================================== -->
-
-        <div class="card">
-
-            <h2>
-                Distribuição por Nº de Pulmões
-            </h2>
-
-            <div class="kpis">
-
-                <div class="kpi-card">
-                    <h3>1 Pulmão</h3>
-                    <span id="kpiUm">0</span>
+            <div class="distribuicao-corpo">
+                <div class="distribuicao-barra" id="distribuicaoBarra" role="img" aria-label="Nenhum SKU com pulmão">
+                    <div id="distSeg1" class="dist-seg dist-1" hidden></div>
+                    <div id="distSeg2" class="dist-seg dist-2" hidden></div>
+                    <div id="distSeg3" class="dist-seg dist-3" hidden></div>
+                    <div id="distSeg4" class="dist-seg dist-4" hidden></div>
                 </div>
-
-                <div class="kpi-card">
-                    <h3>2 Pulmões</h3>
-                    <span id="kpiDois">0</span>
+                <div class="distribuicao-legenda">
+                    <div><i class="dist-1"></i>1 pulmão: <strong id="kpiUm">0</strong></div>
+                    <div><i class="dist-2"></i>2 pulmões: <strong id="kpiDois">0</strong></div>
+                    <div><i class="dist-3"></i>3 pulmões: <strong id="kpiTres">0</strong></div>
+                    <div><i class="dist-4"></i>4+ pulmões: <strong id="kpiQuatroMais">0</strong></div>
                 </div>
-
-                <div class="kpi-card">
-                    <h3>3 Pulmões</h3>
-                    <span id="kpiTres">0</span>
-                </div>
-
-                <div class="kpi-card">
-                    <h3>4+ Pulmões</h3>
-                    <span id="kpiQuatroMais">0</span>
-                </div>
-
             </div>
-
-        </div>
+        </section>
 
         <!-- ===================================== -->
         <!-- FILTROS -->
         <!-- ===================================== -->
 
-        <div class="card">
+        <div class="card dashboard-filtros-card">
 
-            <h2>
-                Filtros
-            </h2>
+            <h2 class="sr-only">Filtros</h2>
 
-            <div class="filtros">
-
-                <div class="filtro-pavilhao-multi" id="filtroSkuMulti">
+            <div class="filtros dashboard-filtros">
+                <div class="dashboard-campo"><label for="filtroSkuBtn">SKU</label><div class="filtro-pavilhao-multi" id="filtroSkuMulti">
 
                     <button
                         type="button"
@@ -480,23 +355,8 @@
 
                     </div>
 
-                </div>
-
-                <div class="ic-filtro-excel">
-                    <input type="file" id="compArquivoFiltroExcel" accept=".xlsx" hidden>
-                    <button type="button" class="filtro-pavilhao-btn" id="compEscolherFiltroExcel">
-                        <span>📥 Filtrar por Excel (.xlsx)</span>
-                    </button>
-                    <button type="button" class="ic-limpar-excel" id="compLimparFiltroExcel" disabled>Limpar</button>
-                </div>
-
-                <input
-                    type="number"
-                    id="filtroQtdPulmoes"
-                    min="0"
-                    placeholder="Nº exato de pulmões (ex: 2)">
-
-                <div class="filtro-pavilhao-multi" id="filtroDepositoMulti">
+                </div></div>
+                <div class="dashboard-campo"><label for="filtroDepositoBtn">Depósito</label><div class="filtro-pavilhao-multi" id="filtroDepositoMulti">
 
                     <button
                         type="button"
@@ -516,9 +376,8 @@
                         <p class="ic-aviso-vazio">Processe os arquivos para listar os depósitos.</p>
                     </div>
 
-                </div>
-
-                <div class="filtro-pavilhao-multi" id="filtroRuaMulti">
+                </div></div>
+                <div class="dashboard-campo"><label for="filtroRuaBtn">Rua</label><div class="filtro-pavilhao-multi" id="filtroRuaMulti">
 
                     <button
                         type="button"
@@ -537,35 +396,8 @@
                         style="display:none;">
                     </div>
 
-                </div>
-
-                <select id="filtroTipoValor">
-
-                    <option value="todos">Ganho e Perda (todos)</option>
-                    <option value="ganho">Somente Ganho</option>
-                    <option value="perda">Somente Perda</option>
-
-                </select>
-
-                <select id="filtroFormaAbast">
-
-                    <option value="todos">Abastecimento: todos</option>
-                    <option value="interno">Interno CD (Inversa)</option>
-                    <option value="compra">Compra Entrega (Depósito)</option>
-                    <option value="outro">Outras formas</option>
-                    <option value="sem">Sem forma no arquivo</option>
-
-                </select>
-
-                <select id="ordenarPor">
-
-                    <option value="sku">Ordenar: SKU</option>
-                    <option value="maiorGanho">Ordenar: Maior Ganho</option>
-                    <option value="maiorPerda">Ordenar: Maior Perda</option>
-
-                </select>
-
-                <div class="filtro-pavilhao-multi" id="filtroPavilhaoMulti">
+                </div></div>
+                <div class="dashboard-campo"><label for="filtroPavilhaoBtn">Pavilhão</label><div class="filtro-pavilhao-multi" id="filtroPavilhaoMulti">
 
                     <button
                         type="button"
@@ -584,8 +416,35 @@
                         style="display:none;">
                     </div>
 
-                </div>
+                </div></div>
+                <div class="dashboard-campo"><label for="filtroQtdPulmoes">Nº de pulmões</label><input
+                    type="number"
+                    id="filtroQtdPulmoes"
+                    min="0"
+                    placeholder="Nº exato de pulmões (ex: 2)"></div>
+                <div class="dashboard-campo"><label for="filtroTipoValor">Ganho e perda</label><select id="filtroTipoValor">
 
+                    <option value="todos">Ganho e Perda (todos)</option>
+                    <option value="ganho">Somente Ganho</option>
+                    <option value="perda">Somente Perda</option>
+
+                </select></div>
+                <div class="dashboard-campo"><label for="filtroFormaAbast">Forma de abastecimento</label><select id="filtroFormaAbast">
+
+                    <option value="todos">Abastecimento: todos</option>
+                    <option value="interno">Interno CD (Inversa)</option>
+                    <option value="compra">Compra Entrega (Depósito)</option>
+                    <option value="outro">Outras formas</option>
+                    <option value="sem">Sem forma no arquivo</option>
+
+                </select></div>
+                <div class="dashboard-campo dashboard-campo-excel"><div class="ic-filtro-excel">
+                    <input type="file" id="compArquivoFiltroExcel" accept=".xlsx" hidden>
+                    <button type="button" class="filtro-pavilhao-btn" id="compEscolherFiltroExcel">
+                        <span>📥 Filtrar por Excel (.xlsx)</span>
+                    </button>
+                    <button type="button" class="ic-limpar-excel" id="compLimparFiltroExcel" disabled>Limpar</button>
+                </div></div>
             </div>
 
             <p id="compStatusFiltroExcel" class="ic-status-excel" role="status" aria-live="polite">Sem filtro Excel. Use uma coluna Código, SEQPRODUTO ou SKU.</p>
@@ -596,33 +455,22 @@
         <!-- RESULTADO -->
         <!-- ===================================== -->
 
-        <div class="card">
+        <div class="card dashboard-resultados">
+            <div class="dashboard-resultados-topo">
+                <h2>Itens <span id="dashboardItensCount">(0)</span></h2>
+                <div class="dashboard-relatorios">
+                    <select id="ordenarPor">
 
-            <h2>
-                Itens
-            </h2>
+                    <option value="sku">Ordenar: SKU</option>
+                    <option value="maiorGanho">Ordenar: Maior Ganho</option>
+                    <option value="maiorPerda">Ordenar: Maior Perda</option>
 
-            <div class="acoes">
-
-                <button
-                    class="btn-exportar"
-                    onclick="imprimirContagem()">
-
-                    🖨️ Imprimir Contagem
-
-                </button>
-
-                <button
-                    class="btn-exportar btn-exportar-financeiro"
-                    onclick="imprimirFinanceiro()">
-
-                    🖨️💰 Imprimir Financeiro
-
-                </button>
-
-            </div>
-
-            <div class="relatorio-grupos">
+                </select>
+                    <button type="button" class="btn-exportar" onclick="imprimirContagem()">▤ Imprimir contagem</button>
+                    <button type="button" class="btn-exportar btn-exportar-financeiro" onclick="imprimirFinanceiro()">▤ Imprimir financeiro</button>
+                    <details class="dashboard-whatsapp">
+                        <summary>WhatsApp ▾</summary>
+                        <div class="relatorio-grupos">
 
                 <div class="relatorio-grupo">
 
@@ -677,7 +525,9 @@
                 </div>
 
             </div>
-
+                    </details>
+                </div>
+            </div>
             <div
                 class="cards-grid"
                 id="cardsContainer">
@@ -698,6 +548,10 @@
         <!-- ===================================== -->
 
         <div id="view-inventario" class="view-secao" style="display:none;">
+            <header class="dashboard-header">
+                <div class="dashboard-titulo"><h1>Inventário Cíclico</h1><p>CD 107 · Nova Santa Rita/RS</p></div>
+                <button type="button" class="btn-processar dashboard-processar" onclick="icProcessar()">▷ Processar Inventário</button>
+            </header>
 
             <!-- ARQUIVOS -->
 
@@ -861,9 +715,9 @@
 
                     <!-- REFERÊNCIA: o que cada arquivo traz -->
 
-                    <div class="ic-referencia">
+                    <details class="ic-referencia dashboard-referencia">
 
-                        <h3 class="ic-ref-titulo">Referência dos arquivos</h3>
+                        <summary class="ic-ref-titulo">Referência dos arquivos</summary>
 
                         <table class="ic-ref-tabela">
                             <thead>
@@ -919,21 +773,7 @@
 
                         <p class="ic-ref-nota">Nenhum arquivo traz quantidade de sistema. A folha de contagem sai só com endereço e produto.</p>
 
-                    </div>
-
-                </div>
-
-                <br>
-
-                <div class="acoes">
-
-                    <button
-                        class="btn-processar"
-                        onclick="icProcessar()">
-
-                        🚀 Processar Inventário
-
-                    </button>
+                    </details>
 
                 </div>
 
@@ -1100,7 +940,7 @@
         </div>
         <!-- /view-inventario -->
 
-    </div>
+    </main>
 
     <!-- ===================================== -->
     <!-- RELATÓRIO PARA IMAGEM (fora da tela,
@@ -1125,7 +965,7 @@
 
     </div>
 
-<script src="script.js?v=18"></script>
+<script src="script.js?v=19"></script>
 <script src="inventario.js?v=19"></script>
 <script src="sync.js?v=14"></script>
 

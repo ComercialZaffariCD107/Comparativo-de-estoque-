@@ -102,6 +102,8 @@ function trocarView(view){
             "ativo",
             btn.dataset.view === view
         );
+        if(btn.dataset.view === view) btn.setAttribute("aria-current", "page");
+        else btn.removeAttribute("aria-current");
 
     });
 
@@ -1902,7 +1904,7 @@ function setTextoMoeda(id, valor){
     }
 
     elemento.innerText =
-    formatarMoedaCompacta(valor);
+    Math.abs(valor) < 1000000 ? formatarMoeda(valor) : formatarMoedaCompacta(valor);
 
     elemento.title =
     formatarMoeda(valor);
@@ -1983,6 +1985,40 @@ function atualizarKPIs(dados = resultado){
         valorAbsoluto
     );
 
+    atualizarDistribuicaoVisual(dados);
+
+}
+
+// Percentuais calculados exclusivamente sobre os SKUs que possuem pulmão.
+function atualizarDistribuicaoVisual(dados){
+    const contagens = [0, 0, 0, 0];
+    for(const item of dados){
+        const n = Number(item.qtdPulmoes);
+        if(n > 0) contagens[Math.min(4,n)-1]++;
+    }
+    const total = contagens.reduce((a,b)=>a+b,0);
+    const barra = document.getElementById("distribuicaoBarra");
+    if(!barra) return;
+    const rotulos = ["1 pulmão", "2 pulmões", "3 pulmões", "4 ou mais pulmões"];
+    barra.setAttribute("aria-label", total ? rotulos.map((r,i)=>r + ": " + contagens[i].toLocaleString("pt-BR")).join("; ") : "Nenhum SKU com pulmão");
+    contagens.forEach((n,i)=>{
+        const seg = document.getElementById("distSeg"+(i+1));
+        if(!seg) return;
+        const pct = total ? n / total * 100 : 0;
+        const label = pct.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}) + "%";
+        seg.hidden = !n;
+        seg.style.flexBasis = pct + "%";
+        seg.textContent = pct >= 9 ? label : "";
+        seg.title = rotulos[i] + ": " + n.toLocaleString("pt-BR") + " (" + label + ")";
+    });
+}
+
+function dashboardEscape(v){
+    return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function dashboardEndereco(endereco, seq){
+    return endereco ? dashboardEscape(endereco) + (seq ? `<small class="dashboard-seq">SEQ ${dashboardEscape(seq)}</small>` : "") : "—";
 }
 
 // =====================================
@@ -2002,6 +2038,8 @@ function renderizarCards(dados = resultado){
     document.getElementById("cardsContainer");
 
     const token = ++renderCardsToken;
+    const contador = document.getElementById("dashboardItensCount");
+    if(contador) contador.textContent = "(" + dados.length.toLocaleString("pt-BR") + ")";
 
     if(!dados.length){
 
@@ -2015,177 +2053,56 @@ function renderizarCards(dados = resultado){
     }
 
     const montarCard = item=>{
-
-        let html = "";
-
-        // monta a lista de endereços do item: apanha
-        // primeiro (sem qtd. de sistema fixa), depois
-        // cada pulmão com sua quantidade de sistema.
-        // a conferência física (Qtd. Encontrada) só existe
-        // na impressão agora — aqui na tela é só consulta
-
-        const linhasEndereco = [];
-
-        if(item.enderecoApanha){
-
-            linhasEndereco.push({
-                endereco: item.enderecoApanha,
-                seqEndereco: item.seqEnderecoApanha,
-                tipo: "Apanha",
-                qtdSistema: null
-            });
-
-        }
-
-        item.pulmoes.forEach(p=>{
-
-            linhasEndereco.push({
-                endereco: p.endereco,
-                seqEndereco: p.seqEndereco,
-                tipo: "Pulmão",
-                qtdSistema: p.quantidade
-            });
-
-        });
-
-        const enderecosHtml =
-
-        linhasEndereco.length
-
-        ? linhasEndereco.map(l=>{
-
-            const semQtd = l.qtdSistema === null || l.qtdSistema === undefined;
-
-            return `
-                <div class="endereco-linha ${l.tipo === "Apanha" ? "linha-apanha" : ""} ${semQtd ? "linha-vazia" : ""}">
-                    <span class="endereco-tag">${l.endereco}${htmlSeqEndereco(l.seqEndereco)}</span>
-                    <span class="endereco-tipo ${l.tipo === "Apanha" ? "tipo-apanha" : ""}">${l.tipo}</span>
-                    <span class="qtd-sistema">${semQtd ? "—" : l.qtdSistema}</span>
-                </div>`;
-
-          }).join("")
-
-        : `<div class="endereco-linha linha-vazia">
-                <span class="endereco-tag">—</span>
-                <span class="endereco-tipo">Sem endereço</span>
-                <span class="qtd-sistema">—</span>
-            </div>`;
-
-        let diferencaHtml = "";
-
-        if(
-
-            item.diferenca !== null &&
-            item.diferenca !== undefined &&
-            item.diferenca !== ""
-
-        ){
-
-            const valor = Number(item.diferenca);
-
-            const classe =
-            valor < 0
-            ? "negativa"
-            : valor > 0
-            ? "positiva"
-            : "neutra";
-
-            diferencaHtml =
-            `<span class="badge-diferenca ${classe}">Diferença: ${item.diferenca}</span>`;
-
-        }
-
-        let statusClasse = "item-card--ok";
-
-        if(!item.enderecoApanha){
-
-            statusClasse = "item-card--critico";
-
-        }
-        else if(item.qtdPulmoes === 0){
-
-            statusClasse = "item-card--atencao";
-
-        }
-
-        html += `
-        <div class="item-card ${statusClasse}">
-
-            <div class="item-card-header">
-
-                <div class="item-card-titulo">
-
-                    <span class="item-sku">
-                        #${item.sku}
-                    </span>
-
-                    <span class="item-descricao">
-                        ${etiquetaFormaAbast(item.sku)}${item.descricao || "Sem descrição"}
-                    </span>
-
+        const pulmoes = item.pulmoes || [];
+        const primeiroPulmao = pulmoes[0] || {};
+        const local = item.enderecoApanha ? {
+            endereco:item.enderecoApanha, deposito:item.depositoApanha, pavilhao:item.pavilhao
+        } : primeiroPulmao;
+        const rua = local.endereco ? extrairRua(local.endereco) : null;
+        const diferenca = item.diferenca;
+        const temDif = diferenca !== null && diferenca !== undefined && diferenca !== "";
+        const difNum = temDif ? parseNumeroPtBR(diferenca) : null;
+        const difClasse = difNum < 0 ? "negativa" : difNum > 0 ? "positiva" : "neutra";
+        const difTexto = difNum > 0 && !String(diferenca).trim().startsWith("+") ? "+" + diferenca : diferenca;
+        const valor = item.valorDivergencia;
+        const temValor = typeof valor === "number" && Number.isFinite(valor);
+        const temUnitario = typeof item.valorUnitario === "number" && Number.isFinite(item.valorUnitario);
+        const status = !item.enderecoApanha ? "item-card--critico" :
+            !pulmoes.length ? "item-card--atencao" : "item-card--ok";
+        const linha = (tipo, endereco, seq, deposito, qtd)=>`
+            <tr><td>${tipo}</td><td>${dashboardEndereco(endereco,seq)}</td><td>${deposito ? dashboardEscape(deposito) : "—"}</td><td>${qtd === null || qtd === undefined ? "—" : dashboardEscape(qtd)}</td></tr>`;
+        const detalhes = (item.enderecoApanha ? linha("Apanha",item.enderecoApanha,item.seqEnderecoApanha,item.depositoApanha,item.quantidadeApanha) : "") +
+            pulmoes.map(p=>linha("Pulmão",p.endereco,p.seqEndereco,p.deposito,p.quantidade)).join("");
+        return `
+        <article class="item-card dashboard-item ${status}">
+            <div class="dashboard-item-linha">
+                <div class="dashboard-produto">
+                    <strong>SKU ${dashboardEscape(item.sku)}</strong>
+                    <span>${dashboardEscape(item.descricao || "Sem descrição")}</span>
+                    ${etiquetaFormaAbast(item.sku)}
                 </div>
-
-                ${diferencaHtml}
-
+                <div class="dashboard-local">
+                    <div><small>Depósito</small><b>${local.deposito ? dashboardEscape(local.deposito) : "—"}</b></div>
+                    <div><small>Pavilhão</small><b>${local.pavilhao && local.pavilhao !== "Sem Pavilhão" ? dashboardEscape(local.pavilhao) : "—"}</b></div>
+                    <div><small>Rua</small><b>${rua === null ? "—" : dashboardEscape(rua)}</b></div>
+                </div>
+                <div class="dashboard-endereco"><small>Endereço (pulmão)</small><b>${dashboardEndereco(primeiroPulmao.endereco,primeiroPulmao.seqEndereco)}</b>
+                    ${pulmoes.length > 1 ? `<span class="dashboard-mais">+${pulmoes.length-1} endereços</span>` : ""}
+                </div>
+                <div class="dashboard-endereco"><small>Endereço (apanha)</small><b>${dashboardEndereco(item.enderecoApanha,item.seqEnderecoApanha)}</b></div>
+                <div class="dashboard-dif"><small>Diferença</small><span class="badge-diferenca ${difClasse}">${temDif ? dashboardEscape(difTexto) : "—"}</span></div>
+                <div class="dashboard-num"><small>Qtd. apanha</small><b>${item.enderecoApanha ? dashboardEscape(item.quantidadeApanha ?? "—") : "—"}</b></div>
+                <div class="dashboard-num"><small>Pulmões</small><b>${dashboardEscape(item.qtdPulmoes)}</b></div>
+                <div class="dashboard-impacto"><small>Valor divergente</small><strong class="${temValor ? valor >= 0 ? "item-valor--ganho" : "item-valor--perda" : ""}">${temValor ? dashboardEscape(formatarMoeda(valor)) : "—"}</strong></div>
             </div>
-
-            <div class="item-card-body">
-
-                <div class="enderecos-tabela">
-
-                    <div class="enderecos-cabecalho">
-                        <span>Endereço</span>
-                        <span>Tipo</span>
-                        <span>Qtd. Sistema</span>
-                    </div>
-
-                    ${enderecosHtml}
-
+            <details class="dashboard-item-detalhes">
+                <summary>Endereços e quantidades ${temUnitario ? `· Custo unitário: ${dashboardEscape(formatarMoeda(item.valorUnitario))}` : ""}</summary>
+                <div class="dashboard-detalhes-corpo">
+                    <table><thead><tr><th>Tipo</th><th>Endereço</th><th>Depósito</th><th>Qtd. sistema</th></tr></thead>
+                    <tbody>${detalhes || '<tr><td colspan="4">Sem endereço</td></tr>'}</tbody></table>
                 </div>
-
-                ${
-                    typeof item.valorUnitario === "number" && !isNaN(item.valorUnitario)
-                    ? `
-                <div class="item-linha">
-
-                    <span class="item-label">
-                        💲 Valor Unitário
-                    </span>
-
-                    <span class="item-valor">
-                        ${formatarMoeda(item.valorUnitario)}
-                    </span>
-
-                </div>
-                    `
-                    : ""
-                }
-
-                ${
-                    typeof item.valorDivergencia === "number" && !isNaN(item.valorDivergencia)
-                    ? `
-                <div class="item-linha">
-
-                    <span class="item-label">
-                        ${item.valorDivergencia >= 0 ? "📈 Impacto (Ganho)" : "📉 Impacto (Perda)"}
-                    </span>
-
-                    <span class="item-valor ${item.valorDivergencia >= 0 ? "item-valor--ganho" : "item-valor--perda"}">
-                        ${formatarMoeda(item.valorDivergencia)}
-                    </span>
-
-                </div>
-                    `
-                    : ""
-                }
-
-            </div>
-
-        </div>
-        `;
-
-        return html;
-
+            </details>
+        </article>`;
     };
 
     const montarLote = (inicio, fim)=>{
@@ -4799,3 +4716,20 @@ async function gerarRelatorioImagem(tipo, filtrado){
     }, "image/png");
 
 }
+
+// Atualiza apenas a sinalização visual de arquivos selecionados/sincronizados.
+// Os handlers originais de upload e sincronização permanecem responsáveis pelos dados.
+window.addEventListener("load", ()=>{
+    for(const nome of document.querySelectorAll(".upload-nome")){
+        const box = nome.closest(".upload-box");
+        if(!box) continue;
+        const atualizar = ()=>{
+            const texto = nome.textContent.trim();
+            box.classList.toggle("is-ready", !!texto && !/^nenhum arquivo/i.test(texto));
+            nome.title = texto;
+        };
+        atualizar();
+        const observer = new MutationObserver(atualizar);
+        observer.observe(nome,{childList:true,characterData:true,subtree:true});
+    }
+});
