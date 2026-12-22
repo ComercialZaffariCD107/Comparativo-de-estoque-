@@ -2867,13 +2867,13 @@ Ocupa o espaço ao lado de Forma de Abastecimento
    Regras funcionais e estilos dos relatórios permanecem acima.
 ========================================================= */
 :root {
-    --navy-deep:#101e30; --navy-mid:#172b40;
-    --bg:#f3f5f8; --surface:#fff; --surface-alt:#f8fafc;
-    --border:#e1e6ec; --border-light:#d4dce5;
-    --text:#182536; --text-muted:#66768a;
-    --amber:#b8821b; --amber-dim:#fbf3df; --green:#087c52;
+    --navy-deep:#124782; --navy-mid:#185ba7;
+    --bg:#f2f6fc; --surface:#fff; --surface-alt:#f7faff;
+    --border:#dce5f1; --border-light:#cad9eb;
+    --text:#193b60; --text-muted:#526c86;
+    --amber:#c65b09; --amber-dim:#fff1e5; --green:#087c52;
     --green-dim:#e7f5ed; --red:#bc3346; --red-dim:#fcecef;
-    --blue:#265c8b; --blue-dim:#eaf2fa; --radius:12px; --radius-sm:8px;
+    --blue:#1557a4; --blue-dim:#eaf2fb; --radius:12px; --radius-sm:8px;
     --font-body:'Inter','Segoe UI',Arial,sans-serif;
     --font-display:'Inter','Segoe UI',Arial,sans-serif;
     --font-mono:'Inter','Segoe UI',Arial,sans-serif;
@@ -2885,12 +2885,12 @@ body{background:var(--bg);color:var(--text);font-size:14px;font-family:var(--fon
 .estoque-sidebar{
     position:fixed;inset:0 auto 0 0;width:var(--sidebar-width);z-index:500;
     display:flex;flex-direction:column;padding:24px 13px 18px;
-    background:linear-gradient(150deg,#172b40 0%,#101d30 57%,#0f1b2a 100%);
-    color:#e7edf4;border-right:1px solid #142338
+    background:linear-gradient(150deg,#185ba7 0%,#164d91 57%,#103b76 100%);
+    color:#e7edf4;border-right:1px solid #194888
 }
 .sidebar-marca{display:flex;align-items:center;gap:12px;padding:3px 7px 25px;border-bottom:1px solid #ffffff15;margin:0 0 21px}
-.sidebar-emblema{width:38px;height:38px;min-width:38px;display:grid;align-content:center;gap:3px;padding:8px;border-radius:10px;background:#d6a749;box-shadow:0 4px 12px #0002;transform:rotate(-4deg)}
-.sidebar-emblema i{display:block;height:5px;border-radius:1.5px;background:#172b40;transform:skewX(-12deg)}
+.sidebar-emblema{width:38px;height:38px;min-width:38px;display:grid;align-content:center;gap:3px;padding:8px;border-radius:10px;background:#f58220;box-shadow:0 4px 12px #0002;transform:rotate(-4deg)}
+.sidebar-emblema i{display:block;height:5px;border-radius:1.5px;background:#185ba7;transform:skewX(-12deg)}
 .sidebar-emblema i:nth-child(2){width:75%}.sidebar-emblema i:nth-child(3){width:50%}
 .sidebar-marca-texto{min-width:0}
 .sidebar-marca strong{display:block;color:white;font-size:22px;font-weight:800;letter-spacing:-.7px;line-height:1.12}
@@ -2903,33 +2903,33 @@ body{background:var(--bg);color:var(--text);font-size:14px;font-family:var(--fon
     box-shadow:none;transform:none;white-space:normal
 }
 .estoque-sidebar .nav-ferramentas .nav-view-btn.ativo{
-    background:#ffffff0d;border:1px solid #ffffff15;color:#fff;box-shadow:inset 3px 0 #d6a749;
+    background:#ffffff0d;border:1px solid #ffffff15;color:#fff;box-shadow:inset 3px 0 #f58220;
 }
-.estoque-sidebar .nav-ferramentas .nav-view-btn.ativo .sidebar-icone{color:#e3b85f}
+.estoque-sidebar .nav-ferramentas .nav-view-btn.ativo .sidebar-icone{color:#ffad62}
 .estoque-sidebar .nav-ferramentas .nav-view-btn:hover,.estoque-sidebar .nav-ferramentas a:hover{background:#ffffff0b;color:white;transform:none;filter:none}
 .sidebar-icone{display:grid;place-items:center;width:25px;min-width:25px;height:25px;font-size:22px;font-weight:400;color:#9eafc3}
 .sidebar-rodape{margin-top:auto;padding:16px 8px 0;border-top:1px solid #ffffff18;color:#c0ccdc;font-size:13px;letter-spacing:-.15px;font-weight:650}
 .estoque-main.container{max-width:none;min-height:100vh;margin:0 0 0 var(--sidebar-width);padding:22px 26px 28px;min-width:0}
 .dashboard-header{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:21px}
-.dashboard-titulo h1{font-family:var(--font-body);color:#172536;font-size:clamp(24px,2.1vw,33px);line-height:1.2;letter-spacing:-1.15px;font-weight:750;text-transform:none;text-align:left;padding:0;margin:0}
+.dashboard-titulo h1{font-family:var(--font-body);color:#164f98;font-size:clamp(24px,2.1vw,33px);line-height:1.2;letter-spacing:-1.15px;font-weight:750;text-transform:none;text-align:left;padding:0;margin:0}
 .dashboard-titulo h1::after{display:none}
-.dashboard-titulo p{font-size:12px;font-weight:500;color:#718093;margin-top:5px}
+.dashboard-titulo p{font-size:12px;font-weight:500;color:#5f7591;margin-top:5px}
 .dashboard-acoes{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
 .estoque-main button,.estoque-main .upload-btn{letter-spacing:0;text-transform:none;font-family:var(--font-body);transition:background .15s,border .15s,box-shadow .15s}
 .estoque-main button:hover{transform:none;filter:none}
-.estoque-main button:focus-visible,.estoque-main summary:focus-visible,.estoque-main select:focus-visible,.estoque-main input:focus-visible{outline:2px solid #a97a2e;outline-offset:2px}
-.dashboard-processar{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#b88421;color:#fff;border:1px solid #ad791b;box-shadow:0 2px 5px #91681720;font-size:12px;font-weight:700;padding:12px 17px;border-radius:8px;white-space:nowrap;min-height:39px}
+.estoque-main button:focus-visible,.estoque-main summary:focus-visible,.estoque-main select:focus-visible,.estoque-main input:focus-visible{outline:2px solid #e4741c;outline-offset:2px}
+.dashboard-processar{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#f58220;color:#fff;border:1px solid #d76910;box-shadow:0 2px 5px #c65b0922;font-size:12px;font-weight:700;padding:12px 17px;border-radius:8px;white-space:nowrap;min-height:39px}
 .dashboard-processar::before{content:"";border-left:7px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent}
-.dashboard-processar:hover{background:#a4751b}
+.dashboard-processar:hover{background:#e67417}
 .dashboard-sync.sync-card{gap:6px;flex-wrap:wrap}
 .dashboard-sync .sync-card-info{gap:0}
 .dashboard-sync .sync-card-textos{gap:3px}
 .dashboard-sync #syncStatus{font-family:var(--font-body);font-size:10.5px;letter-spacing:0;padding:7px 9px;border:1px solid var(--border);border-radius:7px}
 .dashboard-sync .sync-ultima-checagem{font-size:9.5px;padding-left:4px}
-.dashboard-sync .sync-card-acoes button{background:#fff;color:#485c70;border:1px solid var(--border-light)!important;font-size:11px;font-weight:650;padding:8px 10px;border-radius:8px}
+.dashboard-sync .sync-card-acoes button{background:#fff;color:#1959a7;border:1px solid var(--border-light)!important;font-size:11px;font-weight:650;padding:8px 10px;border-radius:8px}
 .dashboard-sync .sync-card-acoes button:hover{background:#eef3f7}
 .estoque-main .card{margin-bottom:15px;padding:17px 19px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-dashboard)}
-.estoque-main .card h2{font-family:var(--font-body);font-size:15px;line-height:1.3;font-weight:700;color:#253348;text-transform:none;letter-spacing:-.25px;border:0;padding:0;margin:0}
+.estoque-main .card h2{font-family:var(--font-body);font-size:15px;line-height:1.3;font-weight:700;color:#174d90;text-transform:none;letter-spacing:-.25px;border:0;padding:0;margin:0}
 .section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
 .section-note{color:#8491a0;font-size:10px;font-weight:600;letter-spacing:.1px}
 .estoque-main .upload-area{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;min-width:0;align-items:start}
@@ -2943,9 +2943,9 @@ body{background:var(--bg);color:var(--text);font-size:14px;font-family:var(--fon
 .estoque-main .upload-box::before{content:"";position:absolute;right:11px;top:12px;width:11px;height:11px;border:1.5px solid #b5c0cd;border-radius:50%;background:#fff}
 .estoque-main .upload-box.is-ready{border-color:#bbdfcd;background:#fbfdfc}
 .estoque-main .upload-box.is-ready::before{content:"✓";background:#13845d;color:white;border:0;width:16px;height:16px;display:grid;place-items:center;line-height:1;font-size:10px;font-weight:800;top:10px;right:10px}
-.estoque-main .upload-box>label:not(.upload-btn){font-size:12px;font-weight:700;line-height:1.3;text-transform:none;letter-spacing:-.1px;color:#253449;margin:0 17px 6px 0}
+.estoque-main .upload-box>label:not(.upload-btn){font-size:12px;font-weight:700;line-height:1.3;text-transform:none;letter-spacing:-.1px;color:#234b79;margin:0 17px 6px 0}
 .file-opcional{font-size:9px;font-weight:500;color:#8794a4;display:inline-block;margin-left:3px}
-.estoque-main .upload-box .upload-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;margin:1px 0 0;border:1px solid #d4dce5;border-radius:6px;background:#fff;color:#415b71;font-size:11px;letter-spacing:0;line-height:1.2;font-weight:650}
+.estoque-main .upload-box .upload-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;margin:1px 0 0;border:1px solid #cad9eb;border-radius:6px;background:#fff;color:#1959a7;font-size:11px;letter-spacing:0;line-height:1.2;font-weight:650}
 .estoque-main .upload-box .upload-btn::before{content:"↑";font-size:13px;font-weight:750;line-height:1}
 .estoque-main .upload-box .upload-btn:hover{background:#eaf1f7;border-color:#aebfce;color:#244b70}
 .estoque-main .upload-nome{font-family:var(--font-body);font-size:10.5px;line-height:1.3;color:#788699;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;margin-top:8px}
@@ -2962,16 +2962,16 @@ body{background:var(--bg);color:var(--text);font-size:14px;font-family:var(--fon
 .dashboard-kpi-financeiro{grid-template-columns:repeat(3,minmax(0,1fr))}
 .estoque-main .kpi-card{position:relative;min-width:0;border:1px solid var(--border);border-radius:11px;padding:15px 16px 14px;box-shadow:var(--shadow-dashboard);background:white;text-align:left;overflow:hidden}
 .estoque-main .kpi-card h3{font-size:11px;font-weight:640;letter-spacing:0;text-transform:none;color:#68798c;margin:0 0 9px;line-height:1.3}
-.estoque-main .kpi-card span{font-size:clamp(22px,2.1vw,32px);font-weight:750;letter-spacing:-.9px;color:#1b2b3e;font-family:var(--font-body);font-variant-numeric:tabular-nums;line-height:1.13;overflow-wrap:anywhere}
-.dashboard-kpi-operacional .kpi-card::after,.inventory-kpis .kpi-card::after{content:"";position:absolute;right:13px;top:14px;width:8px;height:8px;border-radius:3px;background:#9aacc0}
-.dashboard-kpi-operacional .kpi-card.kpi-alerta::after{background:#ce7a68}
+.estoque-main .kpi-card span{font-size:clamp(22px,2.1vw,32px);font-weight:750;letter-spacing:-.9px;color:#16477e;font-family:var(--font-body);font-variant-numeric:tabular-nums;line-height:1.13;overflow-wrap:anywhere}
+.dashboard-kpi-operacional .kpi-card::after,.inventory-kpis .kpi-card::after{content:"";position:absolute;right:13px;top:14px;width:8px;height:8px;border-radius:3px;background:#8bb4e3}
+.dashboard-kpi-operacional .kpi-card.kpi-alerta::after{background:#e28362}
 .dashboard-kpi-operacional .kpi-card.kpi-alerta span{color:#a93a44}
 .dashboard-kpi-financeiro .kpi-card{padding:14px 12px;min-height:87px}
 .dashboard-kpi-financeiro .kpi-card span{font-size:clamp(15px,1.45vw,24px);letter-spacing:-.6px}
 .dashboard-kpi-financeiro .kpi-ganho span{color:var(--green)}
 .dashboard-kpi-financeiro .kpi-perda span{color:var(--red)}
-.dashboard-kpi-financeiro .kpi-absoluto{background:#1c3147;border-color:#1c3147}
-.dashboard-kpi-financeiro .kpi-absoluto h3{color:#bfcbd8}
+.dashboard-kpi-financeiro .kpi-absoluto{background:#185ba7;border-color:#185ba7}
+.dashboard-kpi-financeiro .kpi-absoluto h3{color:#e3efff}
 .dashboard-kpi-financeiro .kpi-absoluto span{color:#fff}
 .estoque-main .dashboard-distribuicao{margin:0;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:13px 15px;min-width:0}
 .distribuicao-titulo{display:flex;justify-content:space-between;gap:9px;align-items:center}
@@ -2980,7 +2980,7 @@ body{background:var(--bg);color:var(--text);font-size:14px;font-family:var(--fon
 .distribuicao-barra{display:flex;width:100%;height:23px;border-radius:5px;overflow:hidden;background:#edf0f4}
 .dist-seg{display:flex;flex:0 0 auto;min-width:0;align-items:center;justify-content:center;overflow:hidden;color:white;font-size:10px;font-weight:700}
 .dist-seg[hidden]{display:none}
-.dist-1{background:#245979}.dist-2{background:#54839d}.dist-3{background:#af8b50}.dist-4{background:#bb6a5f}
+.dist-1{background:#185ba7}.dist-2{background:#438bc6}.dist-3{background:#f58220}.dist-4{background:#b95814}
 .distribuicao-legenda{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px 10px;font-size:10px;margin-top:7px;color:#607083}
 .distribuicao-legenda div{display:flex;align-items:center;gap:4px}
 .distribuicao-legenda i{display:inline-block;width:8px;height:8px;border-radius:2px}
@@ -2993,7 +2993,7 @@ body{background:var(--bg);color:var(--text);font-size:14px;font-family:var(--fon
     width:100%;min-width:0;height:37px;padding:8px 10px;background:#fff;border:1px solid var(--border-light);border-radius:7px;font-size:12px;font-weight:500;letter-spacing:0;color:#3c4f63
 }
 .dashboard-campo .filtro-pavilhao-btn span:first-child{min-width:0}
-.dashboard-campo .filtro-pavilhao-opcoes{z-index:100;background:#fff;border-color:var(--border);box-shadow:0 8px 24px #17283d1c}
+.dashboard-campo .filtro-pavilhao-opcoes{z-index:100;background:#fff;border-color:var(--border);box-shadow:0 8px 24px #174b881c}
 .dashboard-campo .filtro-pavilhao-btn:hover{border-color:#9facbb}
 .dashboard-campo .ic-filtro-excel{min-width:0;gap:5px}
 .dashboard-campo .ic-filtro-excel .filtro-pavilhao-btn{background:#edf7f2;border:1px solid #a9d4bc;color:#176b48;font-weight:700;justify-content:flex-start}
@@ -3004,9 +3004,9 @@ body{background:var(--bg);color:var(--text);font-size:14px;font-family:var(--fon
 .estoque-main .dashboard-resultados{background:transparent;border:0;box-shadow:none;padding:0}
 .dashboard-resultados-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 10px}
 .estoque-main .dashboard-resultados-topo h2{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:750}
-.dashboard-resultados-topo h2 span{font-size:11px;font-weight:700;color:#607287;background:#e6ebf0;padding:5px 8px;border-radius:20px;letter-spacing:0}
+.dashboard-resultados-topo h2 span{font-size:11px;font-weight:700;color:#1959a7;background:#e0ecfb;padding:5px 8px;border-radius:20px;letter-spacing:0}
 .dashboard-relatorios{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.dashboard-relatorios>button,.dashboard-relatorios>select,.dashboard-whatsapp>summary{color:#41566c;background:#fff;border:1px solid var(--border-light);border-radius:7px;box-shadow:none;padding:8px 10px;font-family:var(--font-body);font-weight:600;font-size:11px;line-height:1.3;letter-spacing:0;text-transform:none;cursor:pointer}
+.dashboard-relatorios>button,.dashboard-relatorios>select,.dashboard-whatsapp>summary{color:#1959a7;background:#fff;border:1px solid var(--border-light);border-radius:7px;box-shadow:none;padding:8px 10px;font-family:var(--font-body);font-weight:600;font-size:11px;line-height:1.3;letter-spacing:0;text-transform:none;cursor:pointer}
 .dashboard-relatorios>button:hover{background:#eaf1f7}
 .dashboard-whatsapp{position:relative}
 .dashboard-whatsapp>summary{list-style:none;color:#197346;background:#f0f8f3;border-color:#acd7be}
@@ -3042,7 +3042,7 @@ body{background:var(--bg);color:var(--text);font-size:14px;font-family:var(--fon
 .dashboard-impacto strong.item-valor--ganho{color:var(--green)}.dashboard-impacto strong.item-valor--perda{color:var(--red)}
 .dashboard-item-detalhes{margin-top:7px}
 .dashboard-item-detalhes>summary{cursor:pointer;color:#5c7f99;font-size:10px;font-weight:600;line-height:1.3}
-.dashboard-item-detalhes[open]>summary{color:#265c8b}
+.dashboard-item-detalhes[open]>summary{color:#1557a4}
 .dashboard-detalhes-corpo{margin-top:8px;overflow:auto}
 .dashboard-detalhes-corpo table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}
 .dashboard-detalhes-corpo th,.dashboard-detalhes-corpo td{padding:7px 9px;border-bottom:1px solid var(--border)}
@@ -3054,16 +3054,16 @@ body{background:var(--bg);color:var(--text);font-size:14px;font-family:var(--fon
 .inventory-kpis .kpi-card{min-height:88px}
 .inventory-kpis .kpi-card:nth-child(1)::after{background:#5286af}
 .inventory-kpis .kpi-card:nth-child(2)::after{background:#8a9aac}
-.inventory-kpis .kpi-card:nth-child(3)::after{background:#c49a4a}
+.inventory-kpis .kpi-card:nth-child(3)::after{background:#e57925}
 .inventory-kpis .kpi-card:nth-child(4)::after{background:#64a88a}
-.inventory-kpis .kpi-card:nth-child(3) span{color:#90671b}
+.inventory-kpis .kpi-card:nth-child(3) span{color:#bd5c10}
 .inventory-kpis .kpi-card:nth-child(4) span{color:#0b7951}
 .dashboard-inventory-print .relatorio-grupos{margin:0;gap:11px;display:grid;grid-template-columns:1fr 1fr}
 .dashboard-inventory-print .inventory-print-option{min-width:0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:13px 14px;border-radius:8px;border:1px solid var(--border);background:#f9fafb}
 .inventory-print-option .relatorio-grupo-titulo{font-size:12px;font-weight:700;color:#4d6277;text-transform:none;letter-spacing:0;font-family:var(--font-body);margin:0}
 .inventory-print-option .acoes{margin:0}
-.inventory-print-option .acoes button{padding:9px 12px;font-size:11px;font-weight:700;border:1px solid #cedbe6;border-radius:7px;color:#315a7b;background:#f0f5f9}
-.inventory-print-option .acoes button:hover{background:#e3eef6}
+.inventory-print-option .acoes button{padding:9px 12px;font-size:11px;font-weight:700;border:1px solid #cedbe6;border-radius:7px;color:#1959a7;background:#eaf2fc}
+.inventory-print-option .acoes button:hover{background:#deebfa}
 @media(min-width:1650px){
     .dashboard-filtros.filtros{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.1fr) minmax(0,1.35fr) minmax(200px,1.6fr)}
     .dashboard-campo .filtro-pavilhao-btn,.dashboard-campo>select,.dashboard-campo>input,.dashboard-campo .ic-filtro-excel .filtro-pavilhao-btn{font-size:11px}
@@ -3088,7 +3088,7 @@ body{background:var(--bg);color:var(--text);font-size:14px;font-family:var(--fon
 }
 @media(max-width:760px){
     :root{--sidebar-width:0px}
-    .estoque-sidebar{position:sticky;inset:0 0 auto;width:100%;padding:9px 10px 8px;gap:7px;background:#14263a}
+    .estoque-sidebar{position:sticky;inset:0 0 auto;width:100%;padding:9px 10px 8px;gap:7px;background:#185ba7}
     .sidebar-marca{padding:0;margin:0;border:0;gap:8px}
     .sidebar-emblema{width:29px;height:29px;min-width:29px;padding:6px;gap:2px;border-radius:7px}
     .sidebar-emblema i{height:4px}
@@ -3148,4 +3148,51 @@ body{background:var(--bg);color:var(--text);font-size:14px;font-family:var(--fon
     .estoque-sidebar .nav-ferramentas a,.estoque-sidebar .nav-ferramentas .nav-view-btn{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;gap:4px;font-size:10.5px;padding:7px 4px}
     .estoque-sidebar .nav-ferramentas [data-short] span:last-child{display:none}
     .estoque-sidebar .nav-ferramentas [data-short]::after{content:attr(data-short)}
+}
+
+/* Identidade cromática inspirada na marca Comercial Zaffari:
+   azul institucional e laranja vivo. Valores aproximados, não manual de marca. */
+:root{--cz-blue:#185ba7;--cz-blue-deep:#124782;--cz-orange:#f58220;--cz-orange-dark:#b34b00}
+.estoque-sidebar{
+    background:linear-gradient(160deg,#2167b6 0%,#185ba7 54%,#124782 100%);
+    border-right:1px solid #164d91;border-top:5px solid var(--cz-orange);
+    box-shadow:3px 0 15px #174b8812
+}
+.sidebar-marca{padding:4px 10px 22px;border-bottom:1px solid #ffffff35;display:block}
+.sidebar-empresa{font-size:11px;font-weight:800;letter-spacing:.8px;color:#ffcfac;margin-bottom:10px}
+.sidebar-marca strong{font-size:29px;letter-spacing:-.8px;color:#fff}
+.sidebar-marca span{color:#dfedff;font-size:12px;margin-top:4px}
+.estoque-sidebar .nav-ferramentas a,.estoque-sidebar .nav-ferramentas .nav-view-btn{color:#e4efff}
+.estoque-sidebar .nav-ferramentas .nav-view-btn.ativo{
+    background:#fff;color:#174f96;border:1px solid #fff;box-shadow:inset 4px 0 var(--cz-orange),0 4px 12px #0f3a7122
+}
+.estoque-sidebar .nav-ferramentas .nav-view-btn.ativo .sidebar-icone{color:var(--cz-orange-dark)}
+.estoque-sidebar .nav-ferramentas .nav-view-btn.ativo:hover{background:#fff;color:#174f96}
+.estoque-sidebar .nav-ferramentas .nav-view-btn:hover,.estoque-sidebar .nav-ferramentas a:hover{background:#ffffff18;color:#fff}
+.estoque-sidebar .nav-ferramentas .nav-view-btn.ativo:hover{background:white;color:#174f96}
+.sidebar-icone{color:#dceaff}
+.sidebar-rodape{color:#e0eeff;border-top-color:#ffffff38}
+.dashboard-processar{background:var(--cz-orange);color:#142f4c;border-color:#e37318;font-weight:800;box-shadow:0 3px 7px #be5a1825}
+.dashboard-processar::before{border-left-color:#142f4c}
+.dashboard-processar:hover{background:#ff9b45}
+.dashboard-titulo h1{color:var(--cz-blue-deep)}
+.estoque-main .card h2{color:var(--cz-blue-deep)}
+.estoque-main .card{border-color:#dce6f2}
+.dashboard-kpi-financeiro .kpi-absoluto{background:var(--cz-blue);border-color:var(--cz-blue)}
+.dashboard-kpi-financeiro .kpi-absoluto h3{color:#e2eeff}
+.dashboard-kpi-financeiro .kpi-absoluto span{color:#fff}
+.dashboard-kpi-operacional .kpi-card::after,.inventory-kpis .kpi-card::after{background:#6b9aca}
+.estoque-main .dashboard-resultados-topo h2{position:relative;padding-left:11px}
+.estoque-main .dashboard-resultados-topo h2::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:4px;border-radius:3px;background:var(--cz-orange)}
+.dashboard-inventory-print .inventory-print-option{border-color:#dce6f2;background:#f7faff}
+.dashboard-inventory-print .inventory-print-option .acoes button{color:white;background:var(--cz-blue);border:1px solid var(--cz-blue)}
+.dashboard-inventory-print .inventory-print-option .acoes button:hover{background:var(--cz-blue-deep)}
+/* Verde reservado para os arquivos prontos e Excel; vermelho para perdas/alertas. */
+@media(max-width:760px){
+    .estoque-sidebar{border-top:3px solid var(--cz-orange);background:#185ba7}
+    .sidebar-marca{padding:0;border:0;margin:0}
+    .sidebar-marca-texto{display:flex;align-items:center;gap:8px}
+    .sidebar-empresa{margin:0;font-size:8px;letter-spacing:.2px;line-height:1.2;max-width:64px}
+    .sidebar-marca strong{font-size:20px;white-space:nowrap}
+    .sidebar-marca span{font-size:10.5px;margin:0}
 }

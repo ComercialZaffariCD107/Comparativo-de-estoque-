@@ -12,7 +12,7 @@
         Gestão de Estoque | CD 107
     </title>
 
-    <link rel="stylesheet" href="style.css?v=17">
+    <link rel="stylesheet" href="style.css?v=18">
 
     <!-- Papa Parse -->
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
@@ -26,8 +26,10 @@
 
     <aside class="estoque-sidebar" aria-label="Navegação principal">
         <div class="sidebar-marca">
-            <div class="sidebar-emblema" aria-hidden="true"><i></i><i></i><i></i></div>
-            <div class="sidebar-marca-texto"><strong>CD 107</strong><span>Gestão de Estoque</span></div>
+            <div class="sidebar-marca-texto">
+                <div class="sidebar-empresa">COMERCIAL ZAFFARI</div>
+                <strong>CD 107</strong><span>Gestão de Estoque</span>
+            </div>
         </div>
         <nav class="nav-ferramentas">
             <button type="button" class="nav-view-btn ativo" data-view="comparativo" data-short="Comparativo" aria-label="Comparativo de Estoque" onclick="trocarView('comparativo')">
@@ -40,7 +42,7 @@
                 <span class="sidebar-icone" aria-hidden="true">⇄</span><span>Gerador de Abastecimento</span>
             </a>
         </nav>
-        <div class="sidebar-rodape">Comercial Zaffari</div>
+        <div class="sidebar-rodape">Nova Santa Rita · RS</div>
     </aside>
 
     <main class="container estoque-main">
