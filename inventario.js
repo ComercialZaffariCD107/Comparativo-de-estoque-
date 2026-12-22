@@ -294,7 +294,8 @@ function icNomeDeposito(codigo){
 
 function icChaveRua(deposito, rua){
 
-    return `${deposito}|${rua}`;
+    // Normaliza a chave, sem alterar o endereço original da folha de contagem.
+    return `${icChaveSku(deposito)}|${icChaveSku(rua)}`;
 
 }
 
@@ -502,6 +503,7 @@ let icNomeFiltroExcel = "";
 let icExcelEstado = "inativo";
 let icExcelLeitura = 0;
 let icInventarioProcessado = false;
+let icUltimoArquivoRuasFixas = null;
 
 const IC_CABECALHOS_EXCEL = new Set([
     "codigo", "sku", "seqproduto", "seqprod", "codproduto",
@@ -879,8 +881,30 @@ async function icProcessar(){
 
         icInventarioProcessado = true;
         icMontarListaDeRuas();
-        icPopularFiltroDeposito();
-        icPopularFiltroRua();
+
+        // A consulta 25.1 traz endereços com o prefixo 03 e ruas 311+.
+        // A origem do depósito é sempre o ENDER, não uma faixa de pavilhão.
+        const depositosPicking = new Set(icDadosRuasFixas.map(item => item.deposito));
+        const consultaDep3 = depositosPicking.size === 1 && depositosPicking.has("3");
+        const novoArquivoRuas = arquivoRuasFixas !== icUltimoArquivoRuasFixas;
+        const selecionarDepositos = consultaDep3 && novoArquivoRuas
+            ? new Set(["3"])
+            : novoArquivoRuas ? new Set(icDepositosDisponiveis) : null;
+
+        // Evita reaproveitar ruas de outro depósito após substituir o TXT.
+        clearTimeout(icTimerDeposito);
+        icPopularFiltroDeposito(selecionarDepositos);
+        icPopularFiltroRua(novoArquivoRuas);
+        icUltimoArquivoRuasFixas = arquivoRuasFixas;
+
+        const nomeRuas = document.getElementById("icNomeRuasFixas");
+        if(nomeRuas){
+            const deps = [...depositosPicking].filter(Boolean).sort(IC_COLLATOR.compare);
+            const resumoDep = deps.length === 1 ? " · Depósito " + deps[0] : "";
+            nomeRuas.innerText = arquivoRuasFixas.name + " · " +
+                icDadosRuasFixas.length.toLocaleString("pt-BR") + " endereços de picking" + resumoDep;
+        }
+
         icAtualizarResumo();
 
         ocultarLoading();
@@ -1352,7 +1376,7 @@ function icMontarListaDeRuas(){
             ruas.set(chave, {
                 chave,
                 deposito: l.deposito,
-                codigo: l.rua,
+                codigo: icChaveSku(l.rua),
                 pavilhao: obterPavilhao(l.rua)
             });
 
@@ -1388,7 +1412,7 @@ function icMontarListaDeRuas(){
 // marcados.
 // =====================================
 
-function icPopularFiltroDeposito(){
+function icPopularFiltroDeposito(selecaoPreferida = null){
 
     const opcoes =
     document.getElementById("icFiltroDepositoOpcoes");
@@ -1429,7 +1453,9 @@ function icPopularFiltroDeposito(){
     icDepositosDisponiveis.forEach(codigo=>{
 
         const marcado =
-        estavamTodos || marcadosAntes.has(codigo);
+        selecaoPreferida !== null
+        ? selecaoPreferida.has(codigo)
+        : estavamTodos || marcadosAntes.has(codigo);
 
         html += `
         <label class="filtro-pavilhao-item">
@@ -1636,7 +1662,7 @@ function icResumoDepositosSelecionados(){
 // com checkboxes agrupados por pavilhão)
 // =====================================
 
-function icPopularFiltroRua(){
+function icPopularFiltroRua(forcarTodas = false){
 
     const opcoes =
     document.getElementById("icFiltroRuaOpcoes");
@@ -1667,6 +1693,7 @@ function icPopularFiltroRua(){
 
     const marcadasAntes =
     new Set(itensAntes.filter(c=> c.checked).map(c=> c.value));
+    const chavesAntes = new Set(itensAntes.map(c=> c.value));
 
     const estavamTodas =
     !itensAntes.length || marcadasAntes.size === itensAntes.length;
@@ -1675,7 +1702,7 @@ function icPopularFiltroRua(){
     ruasVisiveis.some(r=> marcadasAntes.has(r.chave));
 
     const marcarTodas =
-    estavamTodas || !algumaMantida;
+    forcarTodas || estavamTodas || !algumaMantida;
 
     const variosDepositos =
     new Set(ruasVisiveis.map(r=> r.deposito)).size > 1;
@@ -1698,10 +1725,12 @@ function icPopularFiltroRua(){
         // Depósito 4 (perecível) tem ruas próprias: o título
         // do grupo é o depósito; o pavilhão só entra quando
         // é um dos depósitos tradicionais.
+        // Ruas fora dos pavilhões tradicionais (ex.: 311–317 do DEP03)
+        // aparecem agrupadas pelo próprio depósito.
         const grupo =
-        variosDepositos
-        ? `${icNomeDeposito(deposito)}${IC_NOMES_DEPOSITO[deposito] ? "" : " · " + pavilhao}`
-        : (IC_NOMES_DEPOSITO[deposito] ? icNomeDeposito(deposito) : pavilhao);
+        IC_NOMES_DEPOSITO[deposito] || pavilhao === "Sem Pavilhão"
+        ? icNomeDeposito(deposito)
+        : (variosDepositos || deposito === "3") ? `${icNomeDeposito(deposito)} · ${pavilhao}` : pavilhao;
 
         if(grupo !== grupoAtual){
 
@@ -1712,7 +1741,7 @@ function icPopularFiltroRua(){
         }
 
         const marcado =
-        marcarTodas || marcadasAntes.has(chave);
+        marcarTodas || marcadasAntes.has(chave) || !chavesAntes.has(chave);
 
         html += `
         <label class="filtro-pavilhao-item">
