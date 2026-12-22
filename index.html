@@ -12,7 +12,7 @@
         Gestão de Estoque | CD 107
     </title>
 
-    <link rel="stylesheet" href="style.css?v=16">
+    <link rel="stylesheet" href="style.css?v=17">
 
     <!-- Papa Parse -->
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
@@ -26,17 +26,17 @@
 
     <aside class="estoque-sidebar" aria-label="Navegação principal">
         <div class="sidebar-marca">
-            <strong>CD 107</strong>
-            <span>Gestão de Estoque</span>
+            <div class="sidebar-emblema" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="sidebar-marca-texto"><strong>CD 107</strong><span>Gestão de Estoque</span></div>
         </div>
         <nav class="nav-ferramentas">
-            <button type="button" class="nav-view-btn ativo" data-view="comparativo" onclick="trocarView('comparativo')">
-                <span class="sidebar-icone" aria-hidden="true">▤</span><span>Comparativo de Estoque</span>
+            <button type="button" class="nav-view-btn ativo" data-view="comparativo" data-short="Comparativo" aria-label="Comparativo de Estoque" onclick="trocarView('comparativo')">
+                <span class="sidebar-icone" aria-hidden="true">▥</span><span>Comparativo de Estoque</span>
             </button>
-            <button type="button" class="nav-view-btn" data-view="inventario" onclick="trocarView('inventario')">
-                <span class="sidebar-icone" aria-hidden="true">⬡</span><span>Inventário Cíclico</span>
+            <button type="button" class="nav-view-btn" data-view="inventario" data-short="Inventário" aria-label="Inventário Cíclico" onclick="trocarView('inventario')">
+                <span class="sidebar-icone" aria-hidden="true">◇</span><span>Inventário Cíclico</span>
             </button>
-            <a href="https://comercialzaffaricd107.github.io/Gerador-de-abastecimento-/">
+            <a href="https://comercialzaffaricd107.github.io/Gerador-de-abastecimento-/" data-short="Abastecimento" aria-label="Gerador de Abastecimento">
                 <span class="sidebar-icone" aria-hidden="true">⇄</span><span>Gerador de Abastecimento</span>
             </a>
         </nav>
@@ -100,7 +100,7 @@
             </div>
 
         </div>
-                    <button type="button" class="btn-processar dashboard-processar" onclick="processar()">▷ Processar Comparativo</button>
+                    <button type="button" class="btn-processar dashboard-processar" onclick="processar()">Processar comparativo</button>
                 </div>
             </header>
 
@@ -110,7 +110,7 @@
 
         <div class="card dashboard-importacao">
 
-            <h2>Importação de arquivos</h2>
+            <div class="section-heading"><h2>Arquivos do comparativo</h2><span class="section-note">TXT / CSV</span></div>
 
             <div class="upload-area">
 
@@ -118,15 +118,14 @@
 
                 <div class="upload-box">
 
-                    <label>
-                        📦 Posição de Endereços
+                    <label>Posição de endereços
                     </label>
 
                     <label
                         class="upload-btn"
                         for="arquivoPosicoes">
 
-                        Selecionar Arquivo
+                        Selecionar arquivo
 
                     </label>
 
@@ -150,14 +149,14 @@
                 <div class="upload-box">
 
                     <label>
-                        📊 Diferença Estoque CD Locus x Comercial
+                        Diferença de estoque
                     </label>
 
                     <label
                         class="upload-btn"
                         for="arquivoDiferenca">
 
-                        Selecionar Arquivo
+                        Selecionar arquivo
 
                     </label>
 
@@ -183,14 +182,13 @@
                 <div class="upload-box">
 
                     <label>
-                        🔁 Forma de Abastecimento + 💲 Custo Bruto
-                    </label>
+                        Forma de abastecimento e custo <span class="file-opcional">Opcional</span></label>
 
                     <label
                         class="upload-btn"
                         for="arquivoFormaAbast">
 
-                        Selecionar Arquivo
+                        Selecionar arquivo
 
                     </label>
 
@@ -205,11 +203,6 @@
 
                         Nenhum arquivo selecionado
 
-                    </div>
-
-                    <div class="ic-legenda-abast">
-                        <span class="ic-abast-tag ic-abast-interno">Interno CD → Inversa</span>
-                        <span class="ic-abast-tag ic-abast-compra">Compra Entrega → Depósito</span>
                     </div>
 
                 </div>
@@ -258,6 +251,10 @@
 
                     <p class="ic-ref-nota">Só entram no comparativo os produtos que aparecem no arquivo de Diferença de Estoque.</p>
 
+                <div class="reference-abast"><div class="ic-legenda-abast">
+                        <span class="ic-abast-tag ic-abast-interno">Interno CD → Inversa</span>
+                        <span class="ic-abast-tag ic-abast-compra">Compra Entrega → Depósito</span>
+                    </div></div>
                 </details>
 
             </div>
@@ -284,7 +281,6 @@
                 <div class="kpi-card kpi-perda"><h3>Perdas</h3><span id="kpiValorPerda">R$ 0,00</span></div>
                 <div class="kpi-card kpi-absoluto"><h3>Impacto total</h3><span id="kpiValorAbsoluto">R$ 0,00</span></div>
             </div>
-        </section>
         <section class="card dashboard-distribuicao" aria-label="Distribuição dos SKUs por número de pulmões">
             <div class="distribuicao-titulo">
                 <h2>Distribuição por nº de pulmões</h2>
@@ -305,6 +301,7 @@
                 </div>
             </div>
         </section>
+        </section>
 
         <!-- ===================================== -->
         <!-- FILTROS -->
@@ -312,7 +309,7 @@
 
         <div class="card dashboard-filtros-card">
 
-            <h2 class="sr-only">Filtros</h2>
+            <div class="section-heading"><h2>Filtros</h2></div>
 
             <div class="filtros dashboard-filtros">
                 <div class="dashboard-campo"><label for="filtroSkuBtn">SKU</label><div class="filtro-pavilhao-multi" id="filtroSkuMulti">
@@ -421,17 +418,17 @@
                     type="number"
                     id="filtroQtdPulmoes"
                     min="0"
-                    placeholder="Nº exato de pulmões (ex: 2)"></div>
+                    placeholder="Todos"></div>
                 <div class="dashboard-campo"><label for="filtroTipoValor">Ganho e perda</label><select id="filtroTipoValor">
 
-                    <option value="todos">Ganho e Perda (todos)</option>
-                    <option value="ganho">Somente Ganho</option>
-                    <option value="perda">Somente Perda</option>
+                    <option value="todos">Todos</option>
+                    <option value="ganho">Somente ganho</option>
+                    <option value="perda">Somente perda</option>
 
                 </select></div>
                 <div class="dashboard-campo"><label for="filtroFormaAbast">Forma de abastecimento</label><select id="filtroFormaAbast">
 
-                    <option value="todos">Abastecimento: todos</option>
+                    <option value="todos">Todas</option>
                     <option value="interno">Interno CD (Inversa)</option>
                     <option value="compra">Compra Entrega (Depósito)</option>
                     <option value="outro">Outras formas</option>
@@ -441,7 +438,7 @@
                 <div class="dashboard-campo dashboard-campo-excel"><div class="ic-filtro-excel">
                     <input type="file" id="compArquivoFiltroExcel" accept=".xlsx" hidden>
                     <button type="button" class="filtro-pavilhao-btn" id="compEscolherFiltroExcel">
-                        <span>📥 Filtrar por Excel (.xlsx)</span>
+                        <span>Filtrar por Excel (.xlsx)</span>
                     </button>
                     <button type="button" class="ic-limpar-excel" id="compLimparFiltroExcel" disabled>Limpar</button>
                 </div></div>
@@ -461,13 +458,13 @@
                 <div class="dashboard-relatorios">
                     <select id="ordenarPor">
 
-                    <option value="sku">Ordenar: SKU</option>
+                    <option value="sku">Ordenar por SKU</option>
                     <option value="maiorGanho">Ordenar: Maior Ganho</option>
                     <option value="maiorPerda">Ordenar: Maior Perda</option>
 
                 </select>
-                    <button type="button" class="btn-exportar" onclick="imprimirContagem()">▤ Imprimir contagem</button>
-                    <button type="button" class="btn-exportar btn-exportar-financeiro" onclick="imprimirFinanceiro()">▤ Imprimir financeiro</button>
+                    <button type="button" class="btn-exportar" onclick="imprimirContagem()">Imprimir contagem</button>
+                    <button type="button" class="btn-exportar btn-exportar-financeiro" onclick="imprimirFinanceiro()">Imprimir financeiro</button>
                     <details class="dashboard-whatsapp">
                         <summary>WhatsApp ▾</summary>
                         <div class="relatorio-grupos">
@@ -482,7 +479,7 @@
                             class="btn-whatsapp"
                             onclick="gerarRelatorioImagem('operacional', false)">
 
-                            📸 Completo (WhatsApp)
+                            Relatório completo
 
                         </button>
 
@@ -490,7 +487,7 @@
                             class="btn-whatsapp btn-whatsapp-filtrado"
                             onclick="gerarRelatorioImagem('operacional', true)">
 
-                            📸🔎 Filtrado (WhatsApp)
+                            Relatório filtrado
 
                         </button>
 
@@ -508,7 +505,7 @@
                             class="btn-whatsapp"
                             onclick="gerarRelatorioImagem('financeiro', false)">
 
-                            📸 Completo (WhatsApp)
+                            Relatório completo
 
                         </button>
 
@@ -516,7 +513,7 @@
                             class="btn-whatsapp btn-whatsapp-filtrado"
                             onclick="gerarRelatorioImagem('financeiro', true)">
 
-                            📸🔎 Filtrado (WhatsApp)
+                            Relatório filtrado
 
                         </button>
 
@@ -550,30 +547,27 @@
         <div id="view-inventario" class="view-secao" style="display:none;">
             <header class="dashboard-header">
                 <div class="dashboard-titulo"><h1>Inventário Cíclico</h1><p>CD 107 · Nova Santa Rita/RS</p></div>
-                <button type="button" class="btn-processar dashboard-processar" onclick="icProcessar()">▷ Processar Inventário</button>
+                <button type="button" class="btn-processar dashboard-processar" onclick="icProcessar()">Processar inventário</button>
             </header>
 
             <!-- ARQUIVOS -->
 
-            <div class="card">
-
-                <h2>
-                    Arquivos do Inventário Cíclico
-                </h2>
+            <div class="card dashboard-inventory-files">
+                <div class="section-heading"><h2>Arquivos do inventário</h2><span class="section-note">TXT / CSV</span></div>
 
                 <div class="upload-area">
 
                     <div class="upload-box">
 
                         <label>
-                            📗 Estoque Pulmão
+                            Estoque pulmão
                         </label>
 
                         <label
                             class="upload-btn"
                             for="icArquivoPulmao">
 
-                            Selecionar Arquivo
+                            Selecionar arquivo
 
                         </label>
 
@@ -595,14 +589,14 @@
                     <div class="upload-box">
 
                         <label>
-                            🛣️ Ruas Fixas (Picking)
+                            Ruas fixas (picking)
                         </label>
 
                         <label
                             class="upload-btn"
                             for="icArquivoRuasFixas">
 
-                            Selecionar Arquivo
+                            Selecionar arquivo
 
                         </label>
 
@@ -624,14 +618,13 @@
                     <div class="upload-box">
 
                         <label>
-                            📍 Posição de Endereços (opcional)
-                        </label>
+                            Posição de endereços <span class="file-opcional">Opcional</span></label>
 
                         <label
                             class="upload-btn"
                             for="icArquivoPosicoes">
 
-                            Selecionar Arquivo
+                            Selecionar arquivo
 
                         </label>
 
@@ -653,14 +646,13 @@
                     <div class="upload-box">
 
                         <label>
-                            🏷️ DUN / EAN (opcional)
-                        </label>
+                            DUN / EAN <span class="file-opcional">Opcional</span></label>
 
                         <label
                             class="upload-btn"
                             for="icArquivoDunEan">
 
-                            Selecionar Arquivo
+                            Selecionar arquivo
 
                         </label>
 
@@ -682,14 +674,13 @@
                     <div class="upload-box">
 
                         <label>
-                            🔁 Forma de Abastecimento (opcional)
-                        </label>
+                            Forma de abastecimento <span class="file-opcional">Opcional</span></label>
 
                         <label
                             class="upload-btn"
                             for="icArquivoFormaAbast">
 
-                            Selecionar Arquivo
+                            Selecionar arquivo
 
                         </label>
 
@@ -704,11 +695,6 @@
 
                             Nenhum arquivo selecionado (opcional)
 
-                        </div>
-
-                        <div class="ic-legenda-abast">
-                            <span class="ic-abast-tag ic-abast-interno">Interno CD → Inversa</span>
-                            <span class="ic-abast-tag ic-abast-compra">Compra Entrega → Depósito</span>
                         </div>
 
                     </div>
@@ -773,7 +759,11 @@
 
                         <p class="ic-ref-nota">Nenhum arquivo traz quantidade de sistema. A folha de contagem sai só com endereço e produto.</p>
 
-                    </details>
+                    <div class="reference-abast"><div class="ic-legenda-abast">
+                            <span class="ic-abast-tag ic-abast-interno">Interno CD → Inversa</span>
+                            <span class="ic-abast-tag ic-abast-compra">Compra Entrega → Depósito</span>
+                        </div></div>
+                </details>
 
                 </div>
 
@@ -781,19 +771,14 @@
 
             <!-- FILTRO DE RUA -->
 
-            <div class="card">
+            <div class="card dashboard-inventory-filters">
+                <div class="section-heading"><h2>Filtros do inventário</h2></div>
 
-                <h2>
-                    Filtros de Depósito, Rua e Produtos
-                </h2>
-
-                <p class="aviso-inventario">
-                    Selecione o(s) depósito(s) e depois a(s) rua(s). A lista de ruas mostra só as ruas que as consultas 34 (Estoque Pulmão) e 25 / 25.1 (Ruas Fixas) trazem para os depósitos marcados. Ao processar um arquivo de picking exclusivo do Depósito 3 (25.1), ele será selecionado automaticamente. Se quiser inventariar apenas produtos específicos, importe um Excel com os códigos dos SKUs.
-                </p>
+                <p class="aviso-inventario">Escolha os depósitos e ruas ou importe um Excel com os códigos dos produtos. A consulta 25.1 seleciona automaticamente o Depósito 3.</p>
 
                 <div class="filtros">
 
-                    <div class="filtro-pavilhao-multi" id="icFiltroDepositoMulti">
+                    <div class="dashboard-campo"><label for="icFiltroDepositoBtn">Depósito</label><div class="filtro-pavilhao-multi" id="icFiltroDepositoMulti">
 
                         <button
                             type="button"
@@ -817,9 +802,9 @@
 
                         </div>
 
-                    </div>
+                    </div></div>
 
-                    <div class="filtro-pavilhao-multi" id="icFiltroRuaMulti">
+                    <div class="dashboard-campo"><label for="icFiltroRuaBtn">Rua</label><div class="filtro-pavilhao-multi" id="icFiltroRuaMulti">
 
                         <button
                             type="button"
@@ -843,21 +828,21 @@
 
                         </div>
 
-                    </div>
+                    </div></div>
 
-                    <div class="ic-filtro-excel">
+                    <div class="dashboard-campo inventory-excel"><label for="icEscolherFiltroExcel">Produtos</label><div class="ic-filtro-excel">
                         <input type="file" id="icArquivoFiltroExcel" accept=".xlsx" hidden>
                         <button type="button" class="filtro-pavilhao-btn" id="icEscolherFiltroExcel">
-                            <span>📥 Filtrar por Excel (.xlsx)</span>
+                            <span>Filtrar por Excel (.xlsx)</span>
                         </button>
                         <button type="button" class="ic-limpar-excel" id="icLimparFiltroExcel" disabled>Limpar</button>
-                    </div>
+                    </div></div>
 
                 </div>
 
                 <p id="icStatusFiltroExcel" class="ic-status-excel" role="status" aria-live="polite">Sem filtro Excel. Use uma coluna Código, SEQPRODUTO ou SKU.</p>
-
-                <div class="kpis" style="margin-top:20px;">
+            </div>
+            <div class="kpis inventory-kpis" aria-label="Indicadores dos endereços filtrados">
 
                     <div class="kpi-card">
                         <h3>Endereços de Picking</h3>
@@ -881,25 +866,21 @@
 
                 </div>
 
-            </div>
 
             <!-- IMPRESSÃO -->
 
-            <div class="card">
-
-                <h2>
-                    Impressão do Inventário
-                </h2>
+            <div class="card dashboard-inventory-print">
+                <div class="section-heading"><h2>Folhas de contagem</h2></div>
 
                 <p class="aviso-inventario">
-                    Gera uma folha de contagem em branco (endereço + produto do sistema) para os filtros selecionados acima — de um lado o picking, de outro os pulmões.
+                    Contagem cega dos endereços filtrados, sem mostrar a quantidade do sistema.
                 </p>
 
                 <div class="relatorio-grupos">
 
-                    <div class="relatorio-grupo">
+                    <div class="relatorio-grupo inventory-print-option">
 
-                        <span class="relatorio-grupo-titulo">📋 Picking (Apanha)</span>
+                        <span class="relatorio-grupo-titulo">Picking / apanha</span>
 
                         <div class="acoes acoes-relatorio">
 
@@ -907,7 +888,7 @@
                                 class="btn-exportar"
                                 onclick="icImprimirPickings()">
 
-                                🖨️ Imprimir Picking
+                                Imprimir picking
 
                             </button>
 
@@ -915,9 +896,9 @@
 
                     </div>
 
-                    <div class="relatorio-grupo">
+                    <div class="relatorio-grupo inventory-print-option">
 
-                        <span class="relatorio-grupo-titulo">📦 Pulmão</span>
+                        <span class="relatorio-grupo-titulo">Pulmão</span>
 
                         <div class="acoes acoes-relatorio">
 
@@ -925,7 +906,7 @@
                                 class="btn-exportar-financeiro"
                                 onclick="icImprimirPulmoes()">
 
-                                🖨️ Imprimir Pulmões
+                                Imprimir pulmões
 
                             </button>
 
@@ -965,7 +946,7 @@
 
     </div>
 
-<script src="script.js?v=19"></script>
+<script src="script.js?v=20"></script>
 <script src="inventario.js?v=20"></script>
 <script src="sync.js?v=14"></script>
 
