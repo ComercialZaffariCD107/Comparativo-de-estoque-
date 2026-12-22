@@ -12,10 +12,13 @@
         Comparativo de Estoque CD x Comercial
     </title>
 
-    <link rel="stylesheet" href="style.css?v=14">
+    <link rel="stylesheet" href="style.css?v=15">
 
     <!-- Papa Parse -->
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+    <!-- SheetJS: leitura local do filtro Excel do Inventário Cíclico -->
+    <script defer src="vendor/xlsx.full.min.js?v=0.20.3"></script>
 
     <!-- html2canvas (gera imagem do relatório) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -934,11 +937,11 @@
             <div class="card">
 
                 <h2>
-                    Filtro de Depósito e Rua
+                    Filtros de Depósito, Rua e Produtos
                 </h2>
 
                 <p class="aviso-inventario">
-                    Selecione o(s) depósito(s) e depois a(s) rua(s). A lista de ruas mostra só as ruas que as consultas 34 (Estoque Pulmão) e 25 (Ruas Fixas) trazem para os depósitos marcados.
+                    Selecione o(s) depósito(s) e depois a(s) rua(s). A lista de ruas mostra só as ruas que as consultas 34 (Estoque Pulmão) e 25 (Ruas Fixas) trazem para os depósitos marcados. Se quiser inventariar apenas produtos específicos, importe um Excel com os códigos dos SKUs.
                 </p>
 
                 <div class="filtros">
@@ -995,7 +998,17 @@
 
                     </div>
 
+                    <div class="ic-filtro-excel">
+                        <input type="file" id="icArquivoFiltroExcel" accept=".xlsx" hidden>
+                        <button type="button" class="filtro-pavilhao-btn" id="icEscolherFiltroExcel">
+                            <span>📥 Filtrar por Excel (.xlsx)</span>
+                        </button>
+                        <button type="button" class="ic-limpar-excel" id="icLimparFiltroExcel" disabled>Limpar</button>
+                    </div>
+
                 </div>
+
+                <p id="icStatusFiltroExcel" class="ic-status-excel" role="status" aria-live="polite">Sem filtro Excel. Use uma coluna Código, SEQPRODUTO ou SKU.</p>
 
                 <div class="kpis" style="margin-top:20px;">
 
@@ -1032,7 +1045,7 @@
                 </h2>
 
                 <p class="aviso-inventario">
-                    Gera uma folha de contagem em branco (endereço + produto do sistema) para a(s) rua(s) selecionada(s) acima — de um lado o picking, de outro os pulmões.
+                    Gera uma folha de contagem em branco (endereço + produto do sistema) para os filtros selecionados acima — de um lado o picking, de outro os pulmões.
                 </p>
 
                 <div class="relatorio-grupos">
@@ -1106,7 +1119,7 @@
     </div>
 
 <script src="script.js?v=17"></script>
-<script src="inventario.js?v=17"></script>
+<script src="inventario.js?v=18"></script>
 <script src="sync.js?v=14"></script>
 
 </body>

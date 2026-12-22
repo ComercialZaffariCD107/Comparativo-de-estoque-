@@ -2829,3 +2829,34 @@ Ocupa o espaço ao lado de Forma de Abastecimento
 
     .ic-ref-tabela td{ border-bottom:none; padding:4px 18px; }
 }
+
+/* Filtro opcional de SKUs no Inventário Cíclico */
+.ic-filtro-excel{
+    display:flex;
+    flex:1;
+    min-width:220px;
+    align-items:stretch;
+    gap:8px;
+}
+.ic-filtro-excel .filtro-pavilhao-btn{flex:1;min-width:0;}
+.ic-filtro-excel .ic-limpar-excel{
+    padding:10px 12px;
+    background:var(--surface-alt);
+    border:1px solid var(--border-light);
+    color:var(--text);
+    text-transform:none;
+    letter-spacing:normal;
+}
+.ic-filtro-excel .ic-limpar-excel:disabled{
+    opacity:.5;
+    cursor:default;
+    transform:none;
+    filter:none;
+}
+.ic-status-excel{
+    margin:10px 0 0;
+    font-size:.8rem;
+    color:var(--text-muted);
+    overflow-wrap:anywhere;
+}
+.ic-status-excel.ic-excel-erro{color:var(--red);}

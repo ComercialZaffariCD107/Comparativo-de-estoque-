@@ -260,6 +260,145 @@ function icChaveSku(valor){
 }
 
 // =====================================
+// FILTRO OPCIONAL DE PRODUTOS POR EXCEL
+// =====================================
+
+// null = sem filtro; Set = somente os SKUs importados.
+let icFiltroSkuExcel = null;
+let icNomeFiltroExcel = "";
+let icExcelEstado = "inativo";
+let icExcelLeitura = 0;
+let icInventarioProcessado = false;
+
+const IC_CABECALHOS_EXCEL = new Set([
+    "codigo", "sku", "seqproduto", "seqprod", "codproduto",
+    "codigoproduto", "codigodoproduto", "coddoproduto", "codprod", "codigoprod",
+    "codigodesku", "codigosku", "produtocodigo", "produtocod",
+    "produtoseqproduto", "cod", "codigodoitem", "codigoitem",
+    "itemcodigo", "itemcod", "coditem", "codigomaterial"
+]);
+
+function icCodigoExcel(valor){
+    if(typeof valor === "number"){
+        return Number.isSafeInteger(valor) && valor > 0 ? String(valor) : "";
+    }
+    if(typeof valor !== "string") return "";
+    const texto = valor.trim().replace(/[.,]0+$/, "");
+    if(!/^\d+$/.test(texto)) return "";
+    const sku = icChaveSku(texto);
+    return sku === "0" ? "" : sku;
+}
+
+// Escolhe a primeira aba com um cabeçalho de código reconhecido.
+// Também aceita uma aba contendo somente uma coluna de códigos, sem cabeçalho.
+function icExtrairSkusExcel(arquivo){
+    let alternativa = null;
+    for(const aba of arquivo.SheetNames){
+        const linhas = XLSX.utils.sheet_to_json(arquivo.Sheets[aba], {
+            header: 1, raw: true, defval: "", blankrows: false
+        });
+        if(!linhas.length) continue;
+        for(let i = 0; i < Math.min(linhas.length, 30); i++){
+            const col = linhas[i].findIndex(v => IC_CABECALHOS_EXCEL.has(normalizarCabecalho(v)));
+            if(col < 0) continue;
+            const skus = new Set(linhas.slice(i + 1).map(l => icCodigoExcel(l[col])).filter(Boolean));
+            if(!skus.size) throw new Error("A coluna de códigos não contém SKUs válidos.");
+            return { skus, aba };
+        }
+        const preenchidas = linhas.map(l => l.map((v, col) => ({v, col})).filter(c => String(c.v ?? "").trim() !== ""));
+        if(!alternativa && preenchidas.every(l => l.length === 1 && l[0].col === preenchidas[0][0]?.col && icCodigoExcel(l[0].v))){
+            alternativa = { skus: new Set(preenchidas.map(l => icCodigoExcel(l[0].v))), aba };
+        }
+    }
+    if(alternativa) return alternativa;
+    throw new Error("Coluna de códigos não encontrada. Use um cabeçalho Código, Código do Produto, SEQPRODUTO ou SKU.");
+}
+
+function icSkuPassaExcel(item){
+    return icFiltroSkuExcel === null || icFiltroSkuExcel.has(icChaveSku(item.sku));
+}
+
+function icMostrarEstadoExcel(mensagem = ""){
+    const status = document.getElementById("icStatusFiltroExcel");
+    const limpar = document.getElementById("icLimparFiltroExcel");
+    if(!status || !limpar) return;
+    limpar.disabled = icExcelEstado === "inativo";
+    status.classList.toggle("ic-excel-erro", icExcelEstado === "erro");
+    if(mensagem){
+        status.textContent = mensagem;
+        return;
+    }
+    if(icFiltroSkuExcel === null){
+        status.textContent = "Sem filtro Excel. Use uma coluna Código, SEQPRODUTO ou SKU.";
+        return;
+    }
+    const passa = icPassaFiltros();
+    const encontrados = new Set();
+    const selecionados = new Set();
+    for(const lista of [icDadosRuasFixas, icDadosPulmao]){
+        for(const item of lista){
+            if(!icSkuPassaExcel(item)) continue;
+            const sku = icChaveSku(item.sku);
+            encontrados.add(sku);
+            if(passa(item)) selecionados.add(sku);
+        }
+    }
+    const fmt = n => n.toLocaleString("pt-BR");
+    status.textContent = icNomeFiltroExcel + " · " + fmt(icFiltroSkuExcel.size) + " SKUs únicos importados" +
+        (!icInventarioProcessado ? " · Processe o inventário para localizar os endereços." :
+        " · " + fmt(encontrados.size) + " encontrados no inventário · " + fmt(selecionados.size) +
+        " nos filtros atuais · " + fmt(icFiltroSkuExcel.size - encontrados.size) + " não encontrados.");
+}
+
+async function icImportarFiltroExcel(arquivo){
+    const leitura = ++icExcelLeitura;
+    icExcelEstado = "lendo";
+    icMostrarEstadoExcel("Lendo " + arquivo.name + "...");
+    try{
+        if(!/\.xlsx$/i.test(arquivo.name)) throw new Error("Selecione um arquivo .xlsx.");
+        if(typeof XLSX === "undefined") throw new Error("Leitor Excel indisponível. Verifique a conexão e recarregue a página.");
+        const bytes = await arquivo.arrayBuffer();
+        if(leitura !== icExcelLeitura) return;
+        const resultado = icExtrairSkusExcel(XLSX.read(bytes, {type:"array"}));
+        icFiltroSkuExcel = resultado.skus;
+        icNomeFiltroExcel = arquivo.name + " (" + resultado.aba + ")";
+        icExcelEstado = "ativo";
+        icAtualizarResumo();
+    }catch(erro){
+        if(leitura !== icExcelLeitura) return;
+        icExcelEstado = "erro";
+        icMostrarEstadoExcel("Não foi possível importar: " + erro.message + " Importe outro Excel ou clique em Limpar para liberar a impressão.");
+    }
+}
+
+function icLimparFiltroExcel(){
+    ++icExcelLeitura;
+    icFiltroSkuExcel = null;
+    icNomeFiltroExcel = "";
+    icExcelEstado = "inativo";
+    document.getElementById("icArquivoFiltroExcel").value = "";
+    icAtualizarResumo();
+}
+
+function icExcelPermiteImprimir(){
+    if(icExcelEstado === "lendo" || icExcelEstado === "erro"){
+        alert("Aguarde a leitura do Excel ou corrija/limpe o filtro antes de imprimir.");
+        return false;
+    }
+    return true;
+}
+
+document.getElementById("icEscolherFiltroExcel")?.addEventListener("click", ()=>{
+    document.getElementById("icArquivoFiltroExcel").click();
+});
+document.getElementById("icArquivoFiltroExcel")?.addEventListener("change", function(){
+    const arquivo = this.files[0];
+    this.value = "";
+    if(arquivo) icImportarFiltroExcel(arquivo);
+});
+document.getElementById("icLimparFiltroExcel")?.addEventListener("click", icLimparFiltroExcel);
+
+// =====================================
 // NOME DOS ARQUIVOS SELECIONADOS
 // =====================================
 
@@ -505,6 +644,7 @@ async function icProcessar(){
             icDadosRuasFixas.length
         );
 
+        icInventarioProcessado = true;
         icMontarListaDeRuas();
         icPopularFiltroDeposito();
         icPopularFiltroRua();
@@ -1643,7 +1783,8 @@ function icPassaFiltros(){
 
     return l=>
         depositos.has(l.deposito) &&
-        (semFiltroRua || ruas.has(icChaveRua(l.deposito, l.rua)));
+        (semFiltroRua || ruas.has(icChaveRua(l.deposito, l.rua))) &&
+        icSkuPassaExcel(l);
 
 }
 
@@ -1686,7 +1827,21 @@ function icAtualizarResumo(){
 
     let pickings = 0, pulmoes = 0, ocupados = 0, disponiveis = 0;
 
-    icContagemPorRua.forEach((c, chave)=>{
+    // Sem Excel, mantém a agregação original por rua (rápida).
+    // Com Excel, usa a mesma interseção que as duas impressões, sem ordenar.
+    if(icFiltroSkuExcel !== null){
+        const passa = icPassaFiltros();
+        for(const item of icDadosRuasFixas){
+            if(passa(item)) pickings++;
+        }
+        for(const item of icDadosPulmao){
+            if(!passa(item)) continue;
+            pulmoes++;
+            if(icStatusOcupado(item.status)) ocupados++;
+            else if(icStatusDisponivel(item.status)) disponiveis++;
+        }
+    }
+    else icContagemPorRua.forEach((c, chave)=>{
 
         const deposito = chave.slice(0, chave.indexOf("|"));
 
@@ -1705,6 +1860,8 @@ function icAtualizarResumo(){
     setTexto("icKpiPulmoesTotal", pulmoes);
     setTexto("icKpiPulmoesOcupados", ocupados);
     setTexto("icKpiPulmoesDisponiveis", disponiveis);
+
+    if(icExcelEstado !== "lendo" && icExcelEstado !== "erro") icMostrarEstadoExcel();
 
 }
 
@@ -1754,6 +1911,8 @@ function icAbrirJanelaImpressao(){
 
 function icImprimirPickings(){
 
+    if(!icExcelPermiteImprimir()) return;
+
     if(!icDadosRuasFixas.length){
 
         alert(
@@ -1769,7 +1928,7 @@ function icImprimirPickings(){
     if(!dados.length){
 
         alert(
-            "Nenhum endereço de picking encontrado para o(s) depósito(s) e rua(s) selecionado(s)."
+            "Nenhum endereço de picking encontrado para os filtros selecionados."
         );
 
         return;
@@ -1853,6 +2012,8 @@ function icImprimirPickings(){
 
 function icImprimirPulmoes(){
 
+    if(!icExcelPermiteImprimir()) return;
+
     if(!icDadosPulmao.length){
 
         alert(
@@ -1868,7 +2029,7 @@ function icImprimirPulmoes(){
     if(!dados.length){
 
         alert(
-            "Nenhum endereço de pulmão encontrado para o(s) depósito(s) e rua(s) selecionado(s)."
+            "Nenhum endereço de pulmão encontrado para os filtros selecionados."
         );
 
         return;
@@ -2290,6 +2451,7 @@ td.qtd{
     <div><b>Depósito(s):</b> ${icResumoDepositosSelecionados()}</div>
     <div><b>Rua(s):</b> ${icResumoRuasSelecionadas()}</div>
     <div><b>Total de endereços:</b> ${total}</div>
+    ${icFiltroSkuExcel !== null ? `<div><b>Filtro Excel:</b> ${icFiltroSkuExcel.size.toLocaleString("pt-BR")} SKUs importados</div>` : ""}
 </div>
 
 ${icMapaFormaAbast ? `
